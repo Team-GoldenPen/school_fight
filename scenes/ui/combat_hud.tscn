@@ -50,6 +50,14 @@ custom_minimum_size = Vector2(150, 12)
 layout_mode = 2
 show_percentage = false
 
+[node name="MercyPrompt" type="Label" parent="TopBar/OpponentBars"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+theme_override_font_sizes/font_size = 8
+text = "[M] OFFER MERCY"
+horizontal_alignment = 2
+
 [node name="StatusLabel" type="Label" parent="."]
 offset_left = 12.0
 offset_top = 248.0
