@@ -27,7 +27,7 @@ shape = SubResource("RectangleShape2D_hitbox")
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, -40)
 limit_left = 0
-limit_right = 960
+limit_right = 1440
 limit_bottom = 270
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
