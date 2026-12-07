@@ -8,7 +8,7 @@ You enter a corporate-backed combat academy with almost no childhood memories. T
 - **Real-time 2D Brawler Combat:** Light/heavy attacks, hitstop, camera shake, knockback, dash i-frames, stamina management, and perfect parries.
 - **Spare vs. Kill Morality System:** Every defeated opponent triggers a permanent choice tracked in `GameState`.
 - **Playable Tiers 1–4:**
-  - **Tier 1:** First fight vs. **2nd Sister** + Memory Fragment #1.
+  - **Tier 1:** First fight vs. **Classmate NPC** + Memory Fragment #1.
   - **Tiers 2–3:** Execution event & courtyard death battle.
   - **Tier 4:** **Class Monitor** semi-boss (reacts to your Tier 1 choice) + Memory Fragment #2.
 
