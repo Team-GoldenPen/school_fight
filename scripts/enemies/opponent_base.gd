@@ -262,6 +262,8 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 		velocity = knockback
 
 	current_hp = max(0, current_hp - final_dmg)
+	var popup_color := Color(0.55, 0.85, 1.0) if state == State.BLOCK else (Color(1.0, 0.85, 0.3) if state == State.STAGGERED else Color.WHITE)
+	DamagePopup.spawn(get_parent(), global_position, final_dmg, popup_color)
 	hp_changed.emit(current_hp, max_hp)
 
 	if current_hp == 0:
@@ -288,6 +290,7 @@ func on_parried(knockback: Vector2) -> void:
 	state = State.STAGGERED
 	state_timer = 1.1
 	visual.color = Color(0.5, 0.85, 1.0)
+	DamagePopup.spawn(get_parent(), global_position, 0, Color(0.5, 0.95, 1.0))
 
 
 func resolve_choice(spared: bool) -> void:
