@@ -29,6 +29,9 @@ enum EndAction { NONE, NEXT_TIER, REPLAY }
 var _dialogue_queue: Array[Dictionary] = []
 var _current_sequence_id: String = ""
 var _end_action: EndAction = EndAction.NONE
+var _typing_tween: Tween = null
+var _is_typing: bool = false
+var _last_blip_char: int = 0
 
 
 func _ready() -> void:
@@ -89,7 +92,21 @@ func start_dialogue(sequence_id: String, lines: Array[Dictionary], end_action: E
 	_advance_dialogue()
 
 
+func _process(_delta: float) -> void:
+	if _is_typing and body_label.visible_characters > _last_blip_char:
+		_last_blip_char = body_label.visible_characters
+		if _last_blip_char % 3 == 0:
+			SfxManager.play_blip()
+
+
 func _advance_dialogue() -> void:
+	if _is_typing:
+		if _typing_tween:
+			_typing_tween.kill()
+		body_label.visible_characters = -1
+		_is_typing = false
+		return
+
 	if _dialogue_queue.is_empty():
 		if _end_action == EndAction.NONE:
 			dialogue_panel.visible = false
@@ -98,7 +115,16 @@ func _advance_dialogue() -> void:
 
 	var entry: Dictionary = _dialogue_queue.pop_front()
 	speaker_label.text = entry.get("speaker", "Narrator")
-	body_label.text = entry.get("text", "")
+	var full_text: String = entry.get("text", "")
+	body_label.text = full_text
+	body_label.visible_characters = 0
+	_last_blip_char = 0
+	_is_typing = true
+	if _typing_tween:
+		_typing_tween.kill()
+	_typing_tween = create_tween()
+	_typing_tween.tween_property(body_label, "visible_characters", full_text.length(), maxf(0.25, full_text.length() * 0.018))
+	_typing_tween.tween_callback(func() -> void: _is_typing = false)
 
 	if _dialogue_queue.is_empty() and _end_action != EndAction.NONE:
 		next_button.visible = false
@@ -123,4 +149,5 @@ func _on_kill_pressed() -> void:
 func _finish_choice(spared: bool) -> void:
 	choice_panel.visible = false
 	get_tree().paused = false
+	SfxManager.play_choice(spared)
 	choice_made.emit(spared)
