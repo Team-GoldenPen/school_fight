@@ -13,6 +13,7 @@ var current_level: Node2D = null
 var player: Player = null
 var opponents: Array[OpponentBase] = []
 var pending_opponent: OpponentBase = null
+var _fight_started: bool = false
 
 
 func _ready() -> void:
@@ -50,11 +51,23 @@ func _load_tier(tier: int) -> void:
 			opponents.append(opp)
 			opp.hp_changed.connect(_on_opponent_hp_changed.bind(opp))
 			opp.opponent_downed.connect(_on_opponent_downed.bind(opp))
+		elif node is Interactable:
+			var inter := node as Interactable
+			inter.interacted.connect(_on_interactable_triggered)
 
 	if not opponents.is_empty():
 		hud.set_opponent_info(opponents[0].display_name, opponents[0].current_hp, opponents[0].max_hp)
 
-	_play_tier_intro(tier)
+	var fight_trigger := current_level.get_node_or_null("FightTrigger") as Area2D
+	if fight_trigger:
+		_fight_started = false
+		hud.set_opponent_visible(false)
+		player.can_move = true
+		fight_trigger.body_entered.connect(_on_fight_trigger_entered.bind(fight_trigger))
+	else:
+		_fight_started = true
+		hud.set_opponent_visible(true)
+		_play_tier_intro(tier)
 
 
 func _play_tier_intro(tier: int) -> void:
@@ -88,6 +101,26 @@ func _on_dialogue_finished(sequence_id: String) -> void:
 		for opp in opponents:
 			if is_instance_valid(opp):
 				opp.start_combat()
+	elif sequence_id == "interact":
+		player.can_move = true
+
+
+func _on_interactable_triggered(speaker: String, lines: Array[String]) -> void:
+	player.can_move = false
+	var formatted: Array[Dictionary] = []
+	for line in lines:
+		formatted.append({"speaker": speaker, "text": line})
+	hud.start_dialogue("interact", formatted)
+
+
+func _on_fight_trigger_entered(body: Node2D, trigger: Area2D) -> void:
+	if _fight_started or not (body is Player):
+		return
+	_fight_started = true
+	trigger.set_deferred("monitoring", false)
+	player.can_move = false
+	hud.set_opponent_visible(true)
+	_play_tier_intro(GameState.current_tier)
 
 
 func _on_opponent_hp_changed(current: int, max_hp: int, opp: OpponentBase) -> void:
