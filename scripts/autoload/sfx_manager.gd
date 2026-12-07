@@ -32,6 +32,10 @@ func play_choice(spared: bool) -> void:
 		_play_tone(130.0, 55.0, 0.28, 0.26, true)
 
 
+func play_memory_flash() -> void:
+	_play_tone(392.0, 659.0, 0.35, 0.16, false)
+
+
 func _play_tone(start_freq: float, end_freq: float, duration: float, volume: float, add_noise: bool) -> void:
 	var player := AudioStreamPlayer.new()
 	var stream := AudioStreamGenerator.new()
