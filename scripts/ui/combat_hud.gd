@@ -1,0 +1,121 @@
+extends CanvasLayer
+class_name CombatHUD
+
+signal choice_made(spared: bool)
+signal dialogue_finished(sequence_id: String)
+signal next_tier_requested
+signal replay_requested
+
+enum EndAction { NONE, NEXT_TIER, REPLAY }
+
+@onready var tier_label: Label = $TopBar/TierLabel
+@onready var player_hp_bar: ProgressBar = $TopBar/PlayerBars/PlayerHP
+@onready var player_stamina_bar: ProgressBar = $TopBar/PlayerBars/PlayerStamina
+@onready var opponent_name_label: Label = $TopBar/OpponentBars/OpponentName
+@onready var opponent_hp_bar: ProgressBar = $TopBar/OpponentBars/OpponentHP
+@onready var choice_panel: PanelContainer = $ChoicePanel
+@onready var choice_title: Label = $ChoicePanel/VBox/Title
+@onready var spare_button: Button = $ChoicePanel/VBox/Buttons/SpareButton
+@onready var kill_button: Button = $ChoicePanel/VBox/Buttons/KillButton
+@onready var dialogue_panel: PanelContainer = $DialoguePanel
+@onready var speaker_label: Label = $DialoguePanel/VBox/SpeakerLabel
+@onready var body_label: Label = $DialoguePanel/VBox/BodyLabel
+@onready var next_button: Button = $DialoguePanel/VBox/Buttons/NextButton
+@onready var continue_button: Button = $DialoguePanel/VBox/Buttons/ContinueButton
+@onready var replay_button: Button = $DialoguePanel/VBox/Buttons/ReplayButton
+@onready var status_label: Label = $StatusLabel
+
+var _dialogue_queue: Array[Dictionary] = []
+var _current_sequence_id: String = ""
+var _end_action: EndAction = EndAction.NONE
+
+
+func _ready() -> void:
+	choice_panel.visible = false
+	dialogue_panel.visible = false
+	status_label.text = "A/D: Move | W/Space: Jump | Shift: Dash | J: Light | K: Heavy | L: Block/Parry"
+	update_tier_label(GameState.current_tier)
+	spare_button.pressed.connect(_on_spare_pressed)
+	kill_button.pressed.connect(_on_kill_pressed)
+	next_button.pressed.connect(_advance_dialogue)
+	continue_button.pressed.connect(func() -> void:
+		dialogue_panel.visible = false
+		next_tier_requested.emit()
+	)
+	replay_button.pressed.connect(func() -> void:
+		dialogue_panel.visible = false
+		replay_requested.emit()
+	)
+
+
+func update_tier_label(tier: int) -> void:
+	tier_label.text = "Tier %d" % tier
+
+
+func update_player_hp(current: int, max_hp: int) -> void:
+	player_hp_bar.max_value = max_hp
+	player_hp_bar.value = current
+
+
+func update_player_stamina(current: float, max_stamina: float) -> void:
+	player_stamina_bar.max_value = max_stamina
+	player_stamina_bar.value = current
+
+
+func set_opponent_info(display_name: String, current: int, max_hp: int) -> void:
+	opponent_name_label.text = display_name
+	opponent_hp_bar.max_value = max_hp
+	opponent_hp_bar.value = current
+
+
+func update_opponent_hp(current: int, max_hp: int) -> void:
+	opponent_hp_bar.max_value = max_hp
+	opponent_hp_bar.value = current
+
+
+func start_dialogue(sequence_id: String, lines: Array[Dictionary], end_action: EndAction = EndAction.NONE) -> void:
+	_current_sequence_id = sequence_id
+	_dialogue_queue = lines.duplicate()
+	_end_action = end_action
+	continue_button.visible = false
+	replay_button.visible = false
+	next_button.visible = true
+	dialogue_panel.visible = true
+	_advance_dialogue()
+
+
+func _advance_dialogue() -> void:
+	if _dialogue_queue.is_empty():
+		if _end_action == EndAction.NONE:
+			dialogue_panel.visible = false
+		dialogue_finished.emit(_current_sequence_id)
+		return
+
+	var entry: Dictionary = _dialogue_queue.pop_front()
+	speaker_label.text = entry.get("speaker", "Narrator")
+	body_label.text = entry.get("text", "")
+
+	if _dialogue_queue.is_empty() and _end_action != EndAction.NONE:
+		next_button.visible = false
+		continue_button.visible = (_end_action == EndAction.NEXT_TIER)
+		replay_button.visible = (_end_action == EndAction.REPLAY)
+
+
+func show_morality_choice(display_name: String) -> void:
+	choice_title.text = "%s is defeated. Decide their fate:" % display_name
+	choice_panel.visible = true
+	get_tree().paused = true
+
+
+func _on_spare_pressed() -> void:
+	_finish_choice(true)
+
+
+func _on_kill_pressed() -> void:
+	_finish_choice(false)
+
+
+func _finish_choice(spared: bool) -> void:
+	choice_panel.visible = false
+	get_tree().paused = false
+	choice_made.emit(spared)
