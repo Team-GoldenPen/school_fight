@@ -1,0 +1,98 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.09, 0.13, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="Center/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "SCHOOL FIGHT"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="Center/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Become #1. Decide their fate."
+horizontal_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="Center/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PlayButton" type="Button" parent="Center/VBox/Buttons"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "PLAY"
+
+[node name="ControlsButton" type="Button" parent="Center/VBox/Buttons"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "CONTROLS"
+
+[node name="QuitButton" type="Button" parent="Center/VBox/Buttons"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "QUIT"
+
+[node name="ControlsPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 100.0
+offset_top = 48.0
+offset_right = 380.0
+offset_bottom = 224.0
+
+[node name="VBox" type="VBoxContainer" parent="ControlsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="Label" parent="ControlsPanel/VBox"]
+layout_mode = 2
+text = "Controls"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="ControlsPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 9
+text = "A / D : Move
+W / Space : Jump (tap for short hop)
+Shift : Dash (i-frames)
+J : Light Attack
+K : Heavy Attack
+U : Launcher (ground) / Air Slam (air)
+L : Block / Perfect Parry
+E : Interact"
+
+[node name="CloseButton" type="Button" parent="ControlsPanel/VBox"]
+layout_mode = 2
+text = "Back"
