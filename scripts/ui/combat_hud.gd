@@ -14,6 +14,7 @@ enum EndAction { NONE, NEXT_TIER, REPLAY }
 @onready var opponent_bars: VBoxContainer = $TopBar/OpponentBars
 @onready var opponent_name_label: Label = $TopBar/OpponentBars/OpponentName
 @onready var opponent_hp_bar: ProgressBar = $TopBar/OpponentBars/OpponentHP
+@onready var mercy_prompt: Label = $TopBar/OpponentBars/MercyPrompt
 @onready var choice_panel: PanelContainer = $ChoicePanel
 @onready var choice_title: Label = $ChoicePanel/VBox/Title
 @onready var spare_button: Button = $ChoicePanel/VBox/Buttons/SpareButton
@@ -37,7 +38,8 @@ var _last_blip_char: int = 0
 func _ready() -> void:
 	choice_panel.visible = false
 	dialogue_panel.visible = false
-	status_label.text = "A/D: Move | W/Space: Jump | Shift: Dash | J: Light | K: Heavy | U: Launcher | L: Parry | E: Interact"
+	mercy_prompt.visible = false
+	status_label.text = "A/D: Move | W/Space: Jump | Shift: Dash | J/K/U: Attack | L: Parry | E: Interact | M: Mercy"
 	update_tier_label(GameState.current_tier)
 	spare_button.pressed.connect(_on_spare_pressed)
 	kill_button.pressed.connect(_on_kill_pressed)
@@ -64,6 +66,10 @@ func update_player_hp(current: int, max_hp: int) -> void:
 func update_player_stamina(current: float, max_stamina: float) -> void:
 	player_stamina_bar.max_value = max_stamina
 	player_stamina_bar.value = current
+
+
+func set_mercy_available(available: bool) -> void:
+	mercy_prompt.visible = available
 
 
 func set_opponent_visible(is_visible: bool) -> void:
