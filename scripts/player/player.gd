@@ -21,12 +21,19 @@ static var _cached_frames: SpriteFrames = null
 
 @export var max_hp: int = 100
 @export var max_stamina: float = 100.0
-@export var stamina_regen: float = 24.0
-@export var move_speed: float = 140.0
-@export var jump_velocity: float = -265.0
-@export var dash_speed: float = 300.0
+@export var stamina_regen: float = 26.0
+@export var move_speed: float = 150.0
+@export var ground_accel: float = 1350.0
+@export var ground_friction: float = 1500.0
+@export var air_accel: float = 950.0
+@export var air_friction: float = 420.0
+@export var jump_velocity: float = -275.0
+@export var fall_gravity_mult: float = 1.35
+@export var dash_speed: float = 310.0
+@export var dash_cooldown_time: float = 0.25
 @export var light_damage: int = 15
 @export var heavy_damage: int = 32
+@export var special_damage: int = 22
 
 var current_hp: int
 var current_stamina: float
@@ -40,6 +47,9 @@ var is_dead: bool = false
 var can_move: bool = false
 var attack_cooldown: float = 0.0
 var dash_timer: float = 0.0
+var dash_cooldown: float = 0.0
+var coyote_timer: float = 0.0
+var jump_buffer_timer: float = 0.0
 var hurt_timer: float = 0.0
 var shake_intensity: float = 0.0
 var _active_attack_anim: String = ""
@@ -84,40 +94,65 @@ static func _get_sprite_frames() -> SpriteFrames:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
-		velocity.y += gravity * delta
-
+	_apply_gravity(delta)
 	_update_camera_shake(delta)
 
 	if is_dead:
-		velocity.x = move_toward(velocity.x, 0.0, 420.0 * delta)
+		velocity.x = move_toward(velocity.x, 0.0, 480.0 * delta)
 		_update_animation()
 		move_and_slide()
 		return
 
 	if hurt_timer > 0.0:
 		hurt_timer -= delta
-		velocity.x = move_toward(velocity.x, 0.0, 420.0 * delta)
+		velocity.x = move_toward(velocity.x, 0.0, 520.0 * delta)
 		_update_animation()
 		move_and_slide()
 		return
 
 	if not can_move:
-		velocity.x = 0.0
+		velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
 		_update_animation()
 		move_and_slide()
 		return
 
+	_tick_timers(delta)
+	_handle_block(delta)
+	_handle_dash()
+	_handle_horizontal_movement(delta)
+	_handle_jump()
+	_handle_attacks()
+
+	_update_visual_color()
+	_update_animation()
+	move_and_slide()
+
+
+func _apply_gravity(delta: float) -> void:
+	if is_on_floor():
+		coyote_timer = 0.1
+		return
+	coyote_timer = maxf(0.0, coyote_timer - delta)
+	var mult := fall_gravity_mult if velocity.y > 0.0 else 1.0
+	velocity.y += gravity * mult * delta
+
+
+func _tick_timers(delta: float) -> void:
 	if attack_cooldown > 0.0:
 		attack_cooldown -= delta
-
+	if dash_cooldown > 0.0:
+		dash_cooldown -= delta
+	if jump_buffer_timer > 0.0:
+		jump_buffer_timer -= delta
 	if dash_timer > 0.0:
 		dash_timer -= delta
 		if dash_timer <= 0.0:
 			is_dashing = false
 			is_invulnerable = false
 
-	var wants_block := Input.is_action_pressed("block") and not is_dashing and current_stamina > 5.0
+
+func _handle_block(delta: float) -> void:
+	var wants_block := Input.is_action_pressed("block") and not is_dashing and not is_attacking and current_stamina > 5.0
 	if wants_block:
 		if not is_blocking:
 			block_elapsed = 0.0
@@ -130,51 +165,81 @@ func _physics_process(delta: float) -> void:
 			current_stamina = minf(max_stamina, current_stamina + stamina_regen * delta)
 			stamina_changed.emit(current_stamina, max_stamina)
 
-	if Input.is_action_just_pressed("dash") and not is_dashing and current_stamina >= 20.0:
+
+func _handle_dash() -> void:
+	if Input.is_action_just_pressed("dash") and not is_dashing and dash_cooldown <= 0.0 and current_stamina >= 20.0:
 		_spend_stamina(20.0)
 		is_dashing = true
 		is_invulnerable = true
 		is_attacking = false
-		dash_timer = 0.16
+		dash_timer = 0.15
+		dash_cooldown = dash_cooldown_time
 		velocity.x = facing * dash_speed
+		if not is_on_floor():
+			velocity.y = minf(velocity.y, 0.0)
 
-	if not is_dashing:
-		var dir := Input.get_axis("move_left", "move_right")
-		if dir != 0.0:
-			facing = int(sign(dir))
-			hitbox.position.x = facing * 18.0
-		var speed := move_speed * (0.45 if is_blocking else 1.0)
-		velocity.x = dir * speed
 
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+func _handle_horizontal_movement(delta: float) -> void:
+	if is_dashing:
+		return
+	var dir := Input.get_axis("move_left", "move_right")
+	if dir != 0.0 and not is_attacking:
+		facing = int(sign(dir))
+		hitbox.position.x = facing * 18.0
+	var max_spd := move_speed * (0.45 if is_blocking else (0.55 if is_attacking else 1.0))
+	var accel := ground_accel if is_on_floor() else air_accel
+	var friction := ground_friction if is_on_floor() else air_friction
+	if dir != 0.0:
+		velocity.x = move_toward(velocity.x, dir * max_spd, accel * delta)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+
+
+func _handle_jump() -> void:
+	if Input.is_action_just_pressed("jump"):
+		jump_buffer_timer = 0.12
+	if jump_buffer_timer > 0.0 and coyote_timer > 0.0 and not is_dashing:
 		velocity.y = jump_velocity
+		coyote_timer = 0.0
+		jump_buffer_timer = 0.0
+	if Input.is_action_just_released("jump") and velocity.y < -90.0:
+		velocity.y *= 0.55
 
-	if Input.is_action_just_pressed("attack_light") and attack_cooldown <= 0.0:
-		_perform_attack("attack_light", light_damage, 0.26, 95.0, 0.04)
-	elif Input.is_action_just_pressed("attack_heavy") and attack_cooldown <= 0.0 and current_stamina >= 25.0:
+
+func _handle_attacks() -> void:
+	if attack_cooldown > 0.0 or is_dashing:
+		return
+	if Input.is_action_just_pressed("attack_light"):
+		_perform_attack("attack_light", light_damage, 0.24, Vector2(facing * 95.0, -35.0), 0.04, 45.0)
+	elif Input.is_action_just_pressed("attack_heavy") and current_stamina >= 25.0:
 		_spend_stamina(25.0)
-		_perform_attack("attack_heavy", heavy_damage, 0.5, 190.0, 0.08)
+		_perform_attack("attack_heavy", heavy_damage, 0.48, Vector2(facing * 195.0, -75.0), 0.08, 70.0)
+	elif Input.is_action_just_pressed("attack_special") and current_stamina >= 20.0:
+		_spend_stamina(20.0)
+		if is_on_floor():
+			# Launcher / Dash-Uppercut: lunges forward and pops opponent upward
+			_perform_attack("attack_heavy", special_damage, 0.4, Vector2(facing * 95.0, -210.0), 0.06, 175.0)
+		else:
+			# Air Slam: dives downward for heavy impact
+			velocity.y = 240.0
+			_perform_attack("attack_heavy", special_damage + 4, 0.42, Vector2(facing * 150.0, 120.0), 0.07, 90.0)
 
-	_update_visual_color()
-	_update_animation()
-	move_and_slide()
 
-
-func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback: float, hitstop: float) -> void:
+func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback: Vector2, hitstop: float, lunge_speed: float) -> void:
 	attack_cooldown = cooldown
 	is_attacking = true
 	_active_attack_anim = anim_name
+	velocity.x = facing * lunge_speed
 	visual.play(anim_name)
 	hitbox.monitoring = true
 	await get_tree().physics_frame
 	var hit_landed := false
 	for body in hitbox.get_overlapping_bodies():
 		if body is OpponentBase and body.has_method("take_damage"):
-			var kb_dir := Vector2(facing, -0.25).normalized()
-			body.take_damage(damage, kb_dir * knockback)
+			body.take_damage(damage, knockback)
 			hit_landed = true
 	if hit_landed:
-		_trigger_camera_shake(2.5 if damage < 25 else 5.0)
+		_trigger_camera_shake(2.5 if damage < 20 else 5.0)
 		await _apply_hitstop(hitstop)
 	await get_tree().create_timer(0.1).timeout
 	hitbox.monitoring = false
@@ -188,10 +253,10 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2
 
 	# Perfect parry if blocked within the first 0.18s of holding block
 	if is_blocking and block_elapsed <= 0.18:
-		_trigger_camera_shake(4.0)
+		_trigger_camera_shake(4.5)
 		visual.modulate = Color(1.3, 1.3, 0.6)
 		if attacker and attacker.has_method("on_parried"):
-			attacker.on_parried(Vector2(-facing * 140.0, -40.0))
+			attacker.on_parried(Vector2(-facing * 150.0, -50.0))
 		return
 
 	var final_damage := int(ceil(amount * 0.25)) if is_blocking else amount
@@ -274,7 +339,7 @@ func _update_animation() -> void:
 			visual.play("jump")
 		visual.frame = 0 if velocity.y < 0.0 else 1
 		return
-	if is_dashing or absf(velocity.x) > 5.0:
+	if is_dashing or absf(velocity.x) > 8.0:
 		if visual.animation != "run":
 			visual.play("run")
 	else:
