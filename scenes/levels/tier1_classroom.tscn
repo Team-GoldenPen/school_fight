@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/second_sister.tscn" id="2_sister"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/classmate_npc.tscn" id="2_npc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(960, 32)
@@ -44,5 +44,5 @@ shape = SubResource("RectangleShape2D_wall")
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(120, 238)
 
-[node name="SecondSister" parent="." instance=ExtResource("2_sister")]
+[node name="ClassmateNPC" parent="." instance=ExtResource("2_npc")]
 position = Vector2(360, 238)
