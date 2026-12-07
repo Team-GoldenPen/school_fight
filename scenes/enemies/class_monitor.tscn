@@ -13,6 +13,7 @@ max_hp = 160
 move_speed = 115.0
 attack_range = 34.0
 attack_damage = 20
+ai_skill = 0.85
 
 [node name="Visual" type="ColorRect" parent="."]
 offset_left = -10.0
