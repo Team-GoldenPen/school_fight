@@ -29,7 +29,8 @@ Every defeated opponent presents a permanent choice: **SPARE** or **KILL**. Your
 | Character | Role | Relationship / Notes |
 | :--- | :--- | :--- |
 | **MC (Protagonist)** | Playable fighter | Lost childhood memories; neutral/distant from both sisters; recovers memories through fights & growth. |
-| **2nd Sister** | Tier 1 First Opponent | Neutral, less powerful than Big Sister. Distant from MC. First mandatory fight in class. |
+| **2nd Sister** | Tier 7 Opponent | Neutral, less powerful than Big Sister. Distant from MC. Major fight in Tier 7. |
+| **First Opponent (NPC)** | Tier 1 Opponent | Academy classmate who challenges the MC in his first classroom fight. |
 | **Big Sister** | Top Prodigy | Possesses vast fighting knowledge and top-tier skill. Distant/neutral toward MC; endgame benchmark. |
 | **Primary Friends** | Act 1 Allies | Small friend group in Tiers 1–4. One friend is **executed** for going against the school. |
 | **Class Monitor** | Act 1 Semi-Boss | Enforcer of Tier 1–4 order; major mid-Act 1 skill check. |
@@ -60,14 +61,14 @@ Every defeated opponent presents a permanent choice: **SPARE** or **KILL**. Your
 ## 5. Progression Roadmap (10 Tiers / 3 Acts)
 
 ### Act 1: Primary (Tiers 1–4)
-- **Tier 1:** MC arrives at the school, learns the #1 rule, reaches his class, and faces his **first opponent: his 2nd Sister** (wins, then chooses Spare or Kill).
+- **Tier 1:** MC arrives at the school, learns the #1 rule, reaches his class, and faces his **first opponent (Classmate NPC)** (wins, then chooses Spare or Kill).
 - **Tiers 2–3:** MC forms a small circle of friends. One friend rebels against the school and is **executed**, triggering a **death-battle** atmosphere across the school.
 - **Tier 4:** **Class Monitor** semi-boss fight.
 
 ### Act 2: Highschool (Tiers 5–8)
 - **Tier 5:** **Tuitions unlock** — practice rounds with canon **Teachers** to learn new techniques/upgrades.
 - **Tier 6:** **Tournament Arc** — strong opponents gather; MC can challenge them to climb ranks.
-- **Tier 7:** **Romance begins** (shaped by prior Spare/Kill history and surviving cast).
+- **Tier 7:** **Romance begins** and the **2nd Sister** fight takes place (shaped by prior Spare/Kill history and surviving cast).
 - **Tier 8:** **Romance ends**. Remaining students are selected for the endgame. Player faces a major branch: **do nothing and get out** (early opt-out route/ending) or push onward.
 
 ### Act 3: Coming of Age (Tiers 9–10)
@@ -93,6 +94,6 @@ Every defeated opponent presents a permanent choice: **SPARE** or **KILL**. Your
 Before building Tiers 2–10, validate the core loop with one playable slice:
 1. **Stage:** School Entrance → Classroom Arena (1 side-scrolling corridor).
 2. **Player:** Move, jump, dash, light/heavy attack, block/parry, HP/Stamina HUD.
-3. **Boss:** **2nd Sister** with basic AI (approach, telegraph attack, recover, downed state).
+3. **First Opponent:** **Classmate NPC** with basic AI (approach, telegraph attack, recover, downed state).
 4. **Morality Hook:** **SPARE / KILL** prompt on defeat + saved run flag (`GameState.record_choice(...)`).
 5. **Memory Flash:** 1 short post-fight memory trigger.
