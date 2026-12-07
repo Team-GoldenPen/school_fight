@@ -12,6 +12,7 @@ display_name = "Rogue Student"
 max_hp = 85
 move_speed = 110.0
 attack_damage = 12
+ai_skill = 0.65
 
 [node name="Visual" type="ColorRect" parent="."]
 offset_left = -8.0
