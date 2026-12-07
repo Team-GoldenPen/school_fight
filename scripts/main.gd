@@ -51,6 +51,7 @@ func _load_tier(tier: int) -> void:
 			opponents.append(opp)
 			opp.hp_changed.connect(_on_opponent_hp_changed.bind(opp))
 			opp.opponent_downed.connect(_on_opponent_downed.bind(opp))
+			opp.mercy_state_changed.connect(_on_mercy_state_changed.bind(opp))
 		elif node is Interactable:
 			var inter := node as Interactable
 			inter.interacted.connect(_on_interactable_triggered)
@@ -58,6 +59,7 @@ func _load_tier(tier: int) -> void:
 	if not opponents.is_empty():
 		hud.set_opponent_info(opponents[0].display_name, opponents[0].current_hp, opponents[0].max_hp)
 
+	hud.set_mercy_available(false)
 	var fight_trigger := current_level.get_node_or_null("FightTrigger") as Area2D
 	if fight_trigger:
 		_fight_started = false
@@ -123,6 +125,37 @@ func _on_fight_trigger_entered(body: Node2D, trigger: Area2D) -> void:
 	_play_tier_intro(GameState.current_tier)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not _fight_started or not player or not player.can_move:
+		return
+	if event.is_action_pressed("mercy"):
+		for opp in opponents:
+			if is_instance_valid(opp) and opp.can_offer_mercy():
+				_grant_live_mercy(opp)
+				get_viewport().set_input_as_handled()
+				return
+
+
+func _on_mercy_state_changed(_available: bool, _opp: OpponentBase) -> void:
+	var any_mercy := false
+	for opp in opponents:
+		if is_instance_valid(opp) and opp.can_offer_mercy():
+			any_mercy = true
+			break
+	hud.set_mercy_available(any_mercy)
+
+
+func _grant_live_mercy(opp: OpponentBase) -> void:
+	player.can_move = false
+	SfxManager.play_choice(true)
+	opp.resolve_choice(true)
+	hud.set_mercy_available(false)
+	if _all_opponents_resolved():
+		_play_tier_outro(GameState.current_tier, true, true)
+	else:
+		player.can_move = true
+
+
 func _on_opponent_hp_changed(current: int, max_hp: int, opp: OpponentBase) -> void:
 	hud.set_opponent_info(opp.display_name, current, max_hp)
 
@@ -139,7 +172,7 @@ func _on_hud_choice_made(spared: bool) -> void:
 	pending_opponent = null
 
 	if _all_opponents_resolved():
-		_play_tier_outro(GameState.current_tier, spared)
+		_play_tier_outro(GameState.current_tier, spared, false)
 	else:
 		player.can_move = true
 
@@ -151,12 +184,17 @@ func _all_opponents_resolved() -> bool:
 	return true
 
 
-func _play_tier_outro(tier: int, last_spared: bool) -> void:
+func _play_tier_outro(tier: int, last_spared: bool, live_mercy: bool = false) -> void:
 	var lines: Array[Dictionary] = []
 	match tier:
 		1:
 			GameState.unlock_memory("tier1_first_fight")
-			if last_spared:
+			if live_mercy:
+				lines = [
+					{"speaker": "Classmate", "text": "You... lowered your fists? Even when you had me cornered? Maybe you aren't like the others here."},
+					{"speaker": "Memory Fragment #1", "text": "A warm flash: two sisters watching you train in the rain... before everything went dark."}
+				]
+			elif last_spared:
 				lines = [
 					{"speaker": "Classmate", "text": "...You actually spared me? Watch your back out there, newcomer."},
 					{"speaker": "Memory Fragment #1", "text": "A faint flash: two sisters watching you train in the rain... before everything went dark."}
