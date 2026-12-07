@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 [autoload]
 
 GameState="*res://scripts/autoload/game_state.gd"
+SfxManager="*res://scripts/autoload/sfx_manager.gd"
 
 [display]
 
