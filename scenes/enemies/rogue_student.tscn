@@ -13,6 +13,9 @@ max_hp = 85
 move_speed = 110.0
 attack_damage = 12
 ai_skill = 0.65
+bark_half_hp = "Stop! I don't want to die here!"
+bark_low_hp = "Please... I only fought because I had to!"
+bark_parried = "Gah—my arm!"
 
 [node name="Visual" type="ColorRect" parent="."]
 offset_left = -8.0
