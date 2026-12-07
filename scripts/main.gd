@@ -1,0 +1,160 @@
+extends Node2D
+
+const TIER_SCENES := {
+	1: "res://scenes/levels/tier1_classroom.tscn",
+	2: "res://scenes/levels/tier2_courtyard.tscn",
+	4: "res://scenes/levels/tier4_monitor_hall.tscn",
+}
+
+@onready var level_root: Node2D = $LevelRoot
+@onready var hud: CombatHUD = $CombatHUD
+
+var current_level: Node2D = null
+var player: Player = null
+var opponents: Array[OpponentBase] = []
+var pending_opponent: OpponentBase = null
+
+
+func _ready() -> void:
+	hud.choice_made.connect(_on_hud_choice_made)
+	hud.dialogue_finished.connect(_on_dialogue_finished)
+	hud.next_tier_requested.connect(_on_next_tier_requested)
+	hud.replay_requested.connect(_on_replay_requested)
+	_load_tier(GameState.current_tier)
+
+
+func _load_tier(tier: int) -> void:
+	for child in level_root.get_children():
+		child.queue_free()
+	opponents.clear()
+	pending_opponent = null
+
+	GameState.set_tier(tier)
+	hud.update_tier_label(tier)
+
+	var scene_path: String = TIER_SCENES.get(tier, TIER_SCENES[1])
+	current_level = load(scene_path).instantiate()
+	level_root.add_child(current_level)
+
+	player = current_level.get_node("Player") as Player
+	player.can_move = false
+	player.hp_changed.connect(hud.update_player_hp)
+	player.stamina_changed.connect(hud.update_player_stamina)
+	hud.update_player_hp(player.current_hp, player.max_hp)
+	hud.update_player_stamina(player.current_stamina, player.max_stamina)
+
+	for node in current_level.get_children():
+		if node is OpponentBase:
+			var opp := node as OpponentBase
+			opponents.append(opp)
+			opp.hp_changed.connect(_on_opponent_hp_changed.bind(opp))
+			opp.opponent_downed.connect(_on_opponent_downed.bind(opp))
+
+	if not opponents.is_empty():
+		hud.set_opponent_info(opponents[0].display_name, opponents[0].current_hp, opponents[0].max_hp)
+
+	_play_tier_intro(tier)
+
+
+func _play_tier_intro(tier: int) -> void:
+	var lines: Array[Dictionary] = []
+	match tier:
+		1:
+			lines = [
+				{"speaker": "Narrator", "text": "You arrive at the academy with almost no memories of your childhood."},
+				{"speaker": "Narrator", "text": "To ever leave this place, you must defeat everyone and claim #1."},
+				{"speaker": "Narrator", "text": "In your first classroom, your very first opponent steps forward: your 2nd Sister."},
+				{"speaker": "2nd Sister", "text": "Don't hold back just because we're family. Show me what you've got."}
+			]
+		2:
+			lines = [
+				{"speaker": "Narrator", "text": "Tiers 2-3: You made a small circle of friends—until one of them tried to rebel against the school."},
+				{"speaker": "Narrator", "text": "The academy executed them in public. Now the school is set loose in an all-out death battle."},
+				{"speaker": "Desperate Student A", "text": "Sorry—if we don't take you down first, we're next!"}
+			]
+		4:
+			var sister_note := "I heard you spared your own sister." if GameState.is_spared("second_sister") else "I heard you killed your own sister without flinching."
+			lines = [
+				{"speaker": "Narrator", "text": "Tier 4: You've survived the Primary death battle. Only the Class Monitor stands in your way."},
+				{"speaker": "Class Monitor", "text": "%s Either way, Act 1 ends here." % sister_note}
+			]
+	hud.start_dialogue("tier_%d_intro" % tier, lines)
+
+
+func _on_dialogue_finished(sequence_id: String) -> void:
+	if sequence_id.ends_with("_intro"):
+		player.can_move = true
+		for opp in opponents:
+			if is_instance_valid(opp):
+				opp.start_combat()
+
+
+func _on_opponent_hp_changed(current: int, max_hp: int, opp: OpponentBase) -> void:
+	hud.set_opponent_info(opp.display_name, current, max_hp)
+
+
+func _on_opponent_downed(_opponent_id: String, display_name: String, opp: OpponentBase) -> void:
+	player.can_move = false
+	pending_opponent = opp
+	hud.show_morality_choice(display_name)
+
+
+func _on_hud_choice_made(spared: bool) -> void:
+	if is_instance_valid(pending_opponent):
+		pending_opponent.resolve_choice(spared)
+	pending_opponent = null
+
+	if _all_opponents_resolved():
+		_play_tier_outro(GameState.current_tier, spared)
+	else:
+		player.can_move = true
+
+
+func _all_opponents_resolved() -> bool:
+	for opp in opponents:
+		if is_instance_valid(opp) and opp.state != OpponentBase.State.RESOLVED:
+			return false
+	return true
+
+
+func _play_tier_outro(tier: int, last_spared: bool) -> void:
+	var lines: Array[Dictionary] = []
+	match tier:
+		1:
+			GameState.unlock_memory("tier1_first_fight")
+			if last_spared:
+				lines = [
+					{"speaker": "2nd Sister", "text": "...You spared me? Maybe you really did forget everything. Stay alive out there."},
+					{"speaker": "Memory Fragment #1", "text": "A faint flash: two sisters watching you train in the rain... before everything went dark."}
+				]
+			else:
+				lines = [
+					{"speaker": "Narrator", "text": "Your 2nd Sister collapses. The classroom falls dead silent."},
+					{"speaker": "Memory Fragment #1", "text": "A cold, forgotten promise: never lose, no matter who stands in front of you."}
+				]
+			hud.start_dialogue("tier_1_outro", lines, CombatHUD.EndAction.NEXT_TIER)
+		2:
+			lines = [
+				{"speaker": "Narrator", "text": "The courtyard falls quiet. Survivors scatter toward the Tier 4 hall."},
+				{"speaker": "Narrator", "text": "Only the Class Monitor remains between you and Highschool (Tier 5)."}
+			]
+			hud.start_dialogue("tier_2_outro", lines, CombatHUD.EndAction.NEXT_TIER)
+		4:
+			GameState.unlock_memory("act1_class_monitor")
+			var summary := "Spared: %d | Killed: %d" % [GameState.spared_opponents.size(), GameState.killed_opponents.size()]
+			lines = [
+				{"speaker": "Class Monitor", "text": "Not bad... If you survive Highschool, maybe you'll actually reach the Principal."},
+				{"speaker": "Memory Fragment #2", "text": "You remember a corporate insignia—someone paid for you to be here."},
+				{"speaker": "Act 1 Complete", "text": "Primary (Tiers 1-4) cleared! %s. Next up: Tier 5 Tuitions & Highschool." % summary}
+			]
+			hud.start_dialogue("tier_4_outro", lines, CombatHUD.EndAction.REPLAY)
+
+
+func _on_next_tier_requested() -> void:
+	var next_tier := 2 if GameState.current_tier == 1 else 4
+	_load_tier(next_tier)
+
+
+func _on_replay_requested() -> void:
+	GameState.reset_run()
+	_load_tier(1)
