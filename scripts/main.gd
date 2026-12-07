@@ -40,6 +40,7 @@ func _load_tier(tier: int) -> void:
 	player.can_move = false
 	player.hp_changed.connect(hud.update_player_hp)
 	player.stamina_changed.connect(hud.update_player_stamina)
+	player.player_died.connect(_on_player_died)
 	hud.update_player_hp(player.current_hp, player.max_hp)
 	hud.update_player_stamina(player.current_stamina, player.max_stamina)
 
@@ -158,3 +159,13 @@ func _on_next_tier_requested() -> void:
 func _on_replay_requested() -> void:
 	GameState.reset_run()
 	_load_tier(1)
+
+
+func _on_player_died() -> void:
+	for opp in opponents:
+		if is_instance_valid(opp):
+			opp.is_active = false
+	var lines: Array[Dictionary] = [
+		{"speaker": "Defeated", "text": "You collapsed in the arena. Regroup and try again."}
+	]
+	hud.start_dialogue("player_defeated", lines, CombatHUD.EndAction.REPLAY)
