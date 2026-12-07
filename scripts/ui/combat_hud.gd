@@ -9,6 +9,7 @@ signal replay_requested
 enum EndAction { NONE, NEXT_TIER, REPLAY }
 
 @onready var tier_label: Label = $TopBar/TierLabel
+@onready var memory_overlay: ColorRect = $MemoryOverlay
 @onready var player_hp_bar: ProgressBar = $TopBar/PlayerBars/PlayerHP
 @onready var player_stamina_bar: ProgressBar = $TopBar/PlayerBars/PlayerStamina
 @onready var opponent_bars: VBoxContainer = $TopBar/OpponentBars
@@ -120,7 +121,10 @@ func _advance_dialogue() -> void:
 		return
 
 	var entry: Dictionary = _dialogue_queue.pop_front()
-	speaker_label.text = entry.get("speaker", "Narrator")
+	var speaker: String = entry.get("speaker", "Narrator")
+	speaker_label.text = speaker
+	if speaker.begins_with("Memory Fragment"):
+		_trigger_memory_vignette()
 	var full_text: String = entry.get("text", "")
 	body_label.text = full_text
 	body_label.visible_characters = 0
@@ -157,3 +161,13 @@ func _finish_choice(spared: bool) -> void:
 	get_tree().paused = false
 	SfxManager.play_choice(spared)
 	choice_made.emit(spared)
+
+
+func _trigger_memory_vignette() -> void:
+	SfxManager.play_memory_flash()
+	memory_overlay.color = Color(0.45, 0.85, 1.0, 0.42)
+	memory_overlay.visible = true
+	var tween := create_tween()
+	tween.tween_property(memory_overlay, "color:a", 0.14, 0.35)
+	tween.tween_property(memory_overlay, "color:a", 0.0, 0.55)
+	tween.tween_callback(func() -> void: memory_overlay.visible = false)
