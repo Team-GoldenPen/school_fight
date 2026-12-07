@@ -33,7 +33,7 @@ var _end_action: EndAction = EndAction.NONE
 func _ready() -> void:
 	choice_panel.visible = false
 	dialogue_panel.visible = false
-	status_label.text = "A/D: Move | W/Space: Jump | Shift: Dash | J: Light | K: Heavy | L: Block/Parry"
+	status_label.text = "A/D: Move | W/Space: Jump | Shift: Dash | J: Light | K: Heavy | U: Launcher | L: Block/Parry"
 	update_tier_label(GameState.current_tier)
 	spare_button.pressed.connect(_on_spare_pressed)
 	kill_button.pressed.connect(_on_kill_pressed)
