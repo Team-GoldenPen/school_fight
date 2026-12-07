@@ -52,6 +52,8 @@ var coyote_timer: float = 0.0
 var jump_buffer_timer: float = 0.0
 var hurt_timer: float = 0.0
 var shake_intensity: float = 0.0
+var combo_step: int = 0
+var combo_reset_timer: float = 0.0
 var _active_attack_anim: String = ""
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 
@@ -144,6 +146,10 @@ func _tick_timers(delta: float) -> void:
 		dash_cooldown -= delta
 	if jump_buffer_timer > 0.0:
 		jump_buffer_timer -= delta
+	if combo_reset_timer > 0.0:
+		combo_reset_timer -= delta
+		if combo_reset_timer <= 0.0:
+			combo_step = 0
 	if dash_timer > 0.0:
 		dash_timer -= delta
 		if dash_timer <= 0.0:
@@ -175,6 +181,8 @@ func _handle_dash() -> void:
 		dash_timer = 0.15
 		dash_cooldown = dash_cooldown_time
 		velocity.x = facing * dash_speed
+		SfxManager.play_dash()
+		HitSparks.spawn(get_parent(), global_position + Vector2(0, -4), Color(0.75, 0.85, 0.95), 6)
 		if not is_on_floor():
 			velocity.y = minf(velocity.y, 0.0)
 
@@ -202,6 +210,7 @@ func _handle_jump() -> void:
 		velocity.y = jump_velocity
 		coyote_timer = 0.0
 		jump_buffer_timer = 0.0
+		SfxManager.play_jump()
 	if Input.is_action_just_released("jump") and velocity.y < -90.0:
 		velocity.y *= 0.55
 
@@ -210,7 +219,16 @@ func _handle_attacks() -> void:
 	if attack_cooldown > 0.0 or is_dashing:
 		return
 	if Input.is_action_just_pressed("attack_light"):
-		_perform_attack("attack_light", light_damage, 0.24, Vector2(facing * 95.0, -35.0), 0.04, 45.0)
+		combo_step = (combo_step % 3) + 1
+		combo_reset_timer = 0.55
+		match combo_step:
+			1:
+				_perform_attack("attack_light", light_damage - 3, 0.2, Vector2(facing * 75.0, -25.0), 0.03, 40.0)
+			2:
+				_perform_attack("attack_light", light_damage, 0.22, Vector2(facing * 95.0, -35.0), 0.04, 55.0)
+			3:
+				combo_step = 0
+				_perform_attack("attack_heavy", light_damage + 7, 0.34, Vector2(facing * 175.0, -70.0), 0.07, 85.0)
 	elif Input.is_action_just_pressed("attack_heavy") and current_stamina >= 25.0:
 		_spend_stamina(25.0)
 		_perform_attack("attack_heavy", heavy_damage, 0.48, Vector2(facing * 195.0, -75.0), 0.08, 70.0)
@@ -239,7 +257,10 @@ func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback:
 			body.take_damage(damage, knockback)
 			hit_landed = true
 	if hit_landed:
-		_trigger_camera_shake(2.5 if damage < 20 else 5.0)
+		var is_heavy_hit := damage >= 20
+		SfxManager.play_hit(is_heavy_hit)
+		HitSparks.spawn(get_parent(), hitbox.global_position, Color(1.0, 0.9, 0.4) if is_heavy_hit else Color.WHITE, 12 if is_heavy_hit else 7)
+		_trigger_camera_shake(2.5 if not is_heavy_hit else 5.0)
 		await _apply_hitstop(hitstop)
 	await get_tree().create_timer(0.1).timeout
 	hitbox.monitoring = false
@@ -254,6 +275,8 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2
 	# Perfect parry if blocked within the first 0.18s of holding block
 	if is_blocking and block_elapsed <= 0.18:
 		_trigger_camera_shake(4.5)
+		SfxManager.play_parry()
+		HitSparks.spawn(get_parent(), global_position + Vector2(facing * 10.0, -18.0), Color(0.5, 0.95, 1.0), 14)
 		visual.modulate = Color(1.3, 1.3, 0.6)
 		if attacker and attacker.has_method("on_parried"):
 			attacker.on_parried(Vector2(-facing * 150.0, -50.0))
@@ -269,6 +292,8 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2
 		_trigger_camera_shake(4.0)
 
 	current_hp = max(0, current_hp - final_damage)
+	DamagePopup.spawn(get_parent(), global_position, final_damage, Color(0.6, 0.85, 1.0) if is_blocking else Color(1.0, 0.35, 0.35))
+	SfxManager.play_hit(not is_blocking and final_damage >= 18)
 	hp_changed.emit(current_hp, max_hp)
 	_flash_hurt()
 	if current_hp == 0 and not is_dead:
