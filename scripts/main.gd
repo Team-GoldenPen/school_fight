@@ -64,8 +64,8 @@ func _play_tier_intro(tier: int) -> void:
 			lines = [
 				{"speaker": "Narrator", "text": "You arrive at the academy with almost no memories of your childhood."},
 				{"speaker": "Narrator", "text": "To ever leave this place, you must defeat everyone and claim #1."},
-				{"speaker": "Narrator", "text": "In your first classroom, your very first opponent steps forward: your 2nd Sister."},
-				{"speaker": "2nd Sister", "text": "Don't hold back just because we're family. Show me what you've got."}
+				{"speaker": "Narrator", "text": "In your first classroom, your very first opponent steps forward to test you."},
+				{"speaker": "Classmate", "text": "Nothing personal, newcomer—only #1 ever walks out of here. Show me what you've got!"}
 			]
 		2:
 			lines = [
@@ -74,10 +74,10 @@ func _play_tier_intro(tier: int) -> void:
 				{"speaker": "Desperate Student A", "text": "Sorry—if we don't take you down first, we're next!"}
 			]
 		4:
-			var sister_note := "I heard you spared your own sister." if GameState.is_spared("second_sister") else "I heard you killed your own sister without flinching."
+			var tier1_note := "I heard you spared your first opponent in class." if GameState.is_spared("tier1_classmate") else "I heard you killed your first opponent without flinching."
 			lines = [
 				{"speaker": "Narrator", "text": "Tier 4: You've survived the Primary death battle. Only the Class Monitor stands in your way."},
-				{"speaker": "Class Monitor", "text": "%s Either way, Act 1 ends here." % sister_note}
+				{"speaker": "Class Monitor", "text": "%s Either way, Act 1 ends here." % tier1_note}
 			]
 	hud.start_dialogue("tier_%d_intro" % tier, lines)
 
@@ -125,12 +125,12 @@ func _play_tier_outro(tier: int, last_spared: bool) -> void:
 			GameState.unlock_memory("tier1_first_fight")
 			if last_spared:
 				lines = [
-					{"speaker": "2nd Sister", "text": "...You spared me? Maybe you really did forget everything. Stay alive out there."},
+					{"speaker": "Classmate", "text": "...You actually spared me? Watch your back out there, newcomer."},
 					{"speaker": "Memory Fragment #1", "text": "A faint flash: two sisters watching you train in the rain... before everything went dark."}
 				]
 			else:
 				lines = [
-					{"speaker": "Narrator", "text": "Your 2nd Sister collapses. The classroom falls dead silent."},
+					{"speaker": "Narrator", "text": "Your classmate collapses. The classroom falls dead silent."},
 					{"speaker": "Memory Fragment #1", "text": "A cold, forgotten promise: never lose, no matter who stands in front of you."}
 				]
 			hud.start_dialogue("tier_1_outro", lines, CombatHUD.EndAction.NEXT_TIER)
