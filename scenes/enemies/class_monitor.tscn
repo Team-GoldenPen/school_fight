@@ -14,6 +14,9 @@ move_speed = 115.0
 attack_range = 34.0
 attack_damage = 20
 ai_skill = 0.85
+bark_half_hp = "Impressive... no wonder you made it to Tier 4."
+bark_low_hp = "Tch... don't look at me like that!"
+bark_parried = "Impossible! You saw through my guard?!"
 
 [node name="Visual" type="ColorRect" parent="."]
 offset_left = -10.0
