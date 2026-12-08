@@ -1,8 +1,13 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/classmate_npc.tscn" id="2_npc"]
 [ext_resource type="PackedScene" path="res://scenes/world/interactable.tscn" id="3_inter"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/ceiling.png" id="4_ceiling"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/base_platform.png" id="5_floor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/door.png" id="6_door"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/window.png" id="7_window"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/wardrobe.png" id="8_locker"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1440, 32)
@@ -15,74 +20,161 @@ size = Vector2(32, 200)
 
 [node name="Tier1Classroom" type="Node2D"]
 
-[node name="GateZone" type="ColorRect" parent="."]
-offset_right = 480.0
-offset_bottom = 270.0
-color = Color(0.09, 0.11, 0.15, 1)
-
-[node name="HallwayZone" type="ColorRect" parent="."]
-offset_left = 480.0
-offset_right = 960.0
-offset_bottom = 270.0
-color = Color(0.13, 0.13, 0.18, 1)
-
-[node name="ClassroomZone" type="ColorRect" parent="."]
-offset_left = 960.0
+[node name="WallBackground" type="ColorRect" parent="."]
 offset_right = 1440.0
 offset_bottom = 270.0
-color = Color(0.11, 0.12, 0.16, 1)
+color = Color(0.95, 0.96, 0.97, 1)
 
-[node name="GatePillarLeft" type="ColorRect" parent="."]
-offset_left = 24.0
-offset_top = 104.0
-offset_right = 56.0
+[node name="BaseboardTrim" type="ColorRect" parent="."]
+offset_top = 228.0
+offset_right = 1440.0
 offset_bottom = 238.0
-color = Color(0.18, 0.2, 0.26, 1)
+color = Color(0.96, 0.83, 0.55, 1)
 
-[node name="GateArch" type="ColorRect" parent="."]
-offset_left = 24.0
-offset_top = 92.0
-offset_right = 176.0
-offset_bottom = 112.0
-color = Color(0.22, 0.25, 0.32, 1)
+[node name="Ceiling" type="TextureRect" parent="."]
+texture_repeat = 2
+offset_right = 1440.0
+offset_bottom = 26.0
+texture = ExtResource("4_ceiling")
+stretch_mode = 1
 
-[node name="HallwayWindow1" type="ColorRect" parent="."]
-offset_left = 530.0
-offset_top = 72.0
-offset_right = 610.0
-offset_bottom = 148.0
-color = Color(0.22, 0.32, 0.45, 0.45)
+[node name="WallPosters" type="Node2D" parent="."]
 
-[node name="HallwayLockers" type="ColorRect" parent="."]
-offset_left = 680.0
-offset_top = 152.0
-offset_right = 790.0
-offset_bottom = 238.0
-color = Color(0.19, 0.22, 0.28, 1)
+[node name="Poster1" type="ColorRect" parent="WallPosters"]
+offset_left = 48.0
+offset_top = 182.0
+offset_right = 58.0
+offset_bottom = 196.0
+color = Color(0.9, 0.91, 0.93, 1)
 
-[node name="ClassroomDoor" type="ColorRect" parent="."]
-offset_left = 960.0
-offset_top = 148.0
-offset_right = 1004.0
-offset_bottom = 238.0
-color = Color(0.24, 0.17, 0.14, 1)
+[node name="Poster2" type="ColorRect" parent="WallPosters"]
+offset_left = 72.0
+offset_top = 190.0
+offset_right = 82.0
+offset_bottom = 204.0
+color = Color(0.9, 0.91, 0.93, 1)
 
-[node name="Chalkboard" type="ColorRect" parent="."]
-offset_left = 1140.0
-offset_top = 86.0
-offset_right = 1320.0
-offset_bottom = 156.0
-color = Color(0.12, 0.24, 0.18, 1)
+[node name="Poster3" type="ColorRect" parent="WallPosters"]
+offset_left = 104.0
+offset_top = 178.0
+offset_right = 114.0
+offset_bottom = 192.0
+color = Color(0.9, 0.91, 0.93, 1)
+
+[node name="Poster4" type="ColorRect" parent="WallPosters"]
+offset_left = 132.0
+offset_top = 194.0
+offset_right = 142.0
+offset_bottom = 208.0
+color = Color(0.9, 0.91, 0.93, 1)
+
+[node name="Poster5" type="ColorRect" parent="WallPosters"]
+offset_left = 514.0
+offset_top = 184.0
+offset_right = 524.0
+offset_bottom = 198.0
+color = Color(0.9, 0.91, 0.93, 1)
+
+[node name="Poster6" type="ColorRect" parent="WallPosters"]
+offset_left = 652.0
+offset_top = 178.0
+offset_right = 662.0
+offset_bottom = 192.0
+color = Color(0.9, 0.91, 0.93, 1)
+
+[node name="Poster7" type="ColorRect" parent="WallPosters"]
+offset_left = 684.0
+offset_top = 192.0
+offset_right = 694.0
+offset_bottom = 206.0
+color = Color(0.9, 0.91, 0.93, 1)
+
+[node name="Poster8" type="ColorRect" parent="WallPosters"]
+offset_left = 1210.0
+offset_top = 180.0
+offset_right = 1220.0
+offset_bottom = 194.0
+color = Color(0.9, 0.91, 0.93, 1)
+
+[node name="Poster9" type="ColorRect" parent="WallPosters"]
+offset_left = 1240.0
+offset_top = 192.0
+offset_right = 1250.0
+offset_bottom = 206.0
+color = Color(0.9, 0.91, 0.93, 1)
+
+[node name="Door1" type="Sprite2D" parent="."]
+position = Vector2(209, 207)
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("6_door")
+
+[node name="Window1" type="Sprite2D" parent="."]
+position = Vector2(398, 154)
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("7_window")
+
+[node name="ShortLockers" type="Node2D" parent="."]
+position = Vector2(374, 238)
+
+[node name="Locker1" type="Sprite2D" parent="ShortLockers"]
+position = Vector2(8, -16)
+scale = Vector2(0.65, 0.46)
+texture = ExtResource("8_locker")
+
+[node name="Locker2" type="Sprite2D" parent="ShortLockers"]
+position = Vector2(24, -16)
+scale = Vector2(0.65, 0.46)
+texture = ExtResource("8_locker")
+
+[node name="Locker3" type="Sprite2D" parent="ShortLockers"]
+position = Vector2(40, -16)
+scale = Vector2(0.65, 0.46)
+texture = ExtResource("8_locker")
+
+[node name="Door2" type="Sprite2D" parent="."]
+position = Vector2(589, 207)
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("6_door")
+
+[node name="TallLockers" type="Node2D" parent="."]
+position = Vector2(744, 238)
+
+[node name="Locker1" type="Sprite2D" parent="TallLockers"]
+position = Vector2(8.5, -24.5)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("8_locker")
+
+[node name="Locker2" type="Sprite2D" parent="TallLockers"]
+position = Vector2(25.5, -24.5)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("8_locker")
+
+[node name="Locker3" type="Sprite2D" parent="TallLockers"]
+position = Vector2(42.5, -24.5)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("8_locker")
+
+[node name="Window2" type="Sprite2D" parent="."]
+position = Vector2(948, 154)
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("7_window")
+
+[node name="Door3" type="Sprite2D" parent="."]
+position = Vector2(1130, 207)
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("6_door")
 
 [node name="Floor" type="StaticBody2D" parent="."]
 position = Vector2(720, 254)
 
-[node name="Visual" type="ColorRect" parent="Floor"]
+[node name="Visual" type="TextureRect" parent="Floor"]
+texture_repeat = 2
 offset_left = -720.0
-offset_top = -16.0
+offset_top = -19.0
 offset_right = 720.0
 offset_bottom = 16.0
-color = Color(0.22, 0.24, 0.3, 1)
+texture = ExtResource("5_floor")
+stretch_mode = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
 shape = SubResource("RectangleShape2D_floor")
@@ -100,7 +192,7 @@ position = Vector2(1448, 135)
 shape = SubResource("RectangleShape2D_wall")
 
 [node name="RulePlaque" parent="." instance=ExtResource("3_inter")]
-position = Vector2(240, 238)
+position = Vector2(265, 238)
 speaker_name = "Academy Rule Plaque"
 dialogue_text = "ACADEMY CHARTER — TIER 1:
 To graduate or ever leave these walls, you must defeat everyone and claim #1.
@@ -119,7 +211,7 @@ dialogue_text = "TIER 1 — PRIMARY DIVISION
 Notice: All defeated opponents face your final judgment."
 
 [node name="FightTrigger" type="Area2D" parent="."]
-position = Vector2(1040, 140)
+position = Vector2(1070, 140)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FightTrigger"]
 shape = SubResource("RectangleShape2D_trigger")
