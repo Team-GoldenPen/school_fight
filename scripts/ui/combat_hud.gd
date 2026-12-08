@@ -96,6 +96,7 @@ func start_dialogue(sequence_id: String, lines: Array[Dictionary], end_action: E
 	replay_button.visible = false
 	next_button.visible = true
 	dialogue_panel.visible = true
+	next_button.grab_focus()
 	_advance_dialogue()
 
 
@@ -105,6 +106,19 @@ func _process(_delta: float) -> void:
 		if _last_blip_char % 3 == 0:
 			SfxManager.play_blip()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not dialogue_panel.visible:
+		return
+		
+	if event.is_action_pressed("ui_accept") and not event.is_echo():
+		if _is_typing or next_button.visible:
+			_advance_dialogue()
+		elif continue_button.visible:
+			continue_button.pressed.emit()
+		elif replay_button.visible:
+			replay_button.pressed.emit()
+		
+		get_viewport().set_input_as_handled()
 
 func _advance_dialogue() -> void:
 	if _is_typing:
