@@ -9,18 +9,21 @@
 
 ## 1. High Concept
 
-A student with almost no childhood memories enters a combat academy funded by powerful organizations and corporations. Graduates are recruited into those organizations—but to ever **leave** the school, you must fight your way to **#1**.
-
+A student with amenisia enters the school , he is taught and trinedin te ways of solder
+ 
 Every defeated opponent presents a permanent choice: **SPARE** or **KILL**. Your decisions ripple across all **10 Tiers**, reshaping who survives, who trains or romances you, which organizations want you, and how the story ends.
+
+its a one day death battle
 
 ---
 
 ## 2. World & Premise
 
 - **The Academy:** Not an ordinary school—backed by corporate/organizational sponsors that treat students as future assets and enforcers.
-- **The #1 Rule:** Upon arrival, the MC learns that leaving the school requires defeating everyone and claiming the #1 rank.
+- **Death battle** till tier 4 you spare , its surivival of the fittest from tier 4
 - **Tiers (Levels 1–10):** Progression is structured into **10 Ranked Tiers** rather than literal school years. Climbing tiers unlocks new zones, systems, and higher-ranked fighters.
-- **The Amnesia Mystery:** The MC forgot most of his childhood. Neither his sisters nor the Principal know the full truth—the MC uncovers his past organically through his fights, trauma, and personal growth.
+- **The Amnesia Mystery:** The MC forgot most of his childhood. Mc recovers its memroies after tier 4 , now is going to stop his sister (cuz that his family)
+- 
 
 ---
 
@@ -29,23 +32,14 @@ Every defeated opponent presents a permanent choice: **SPARE** or **KILL**. Your
 | Character | Role | Relationship / Notes |
 | :--- | :--- | :--- |
 | **MC (Protagonist)** | Playable fighter | Lost childhood memories; neutral/distant from both sisters; recovers memories through fights & growth. |
-| **2nd Sister** | Tier 7 Opponent | Neutral, less powerful than Big Sister. Distant from MC. Major fight in Tier 7. |
+| **2nd Sister** | Tier 7 Opponent | Neutral, less powerful than Big Sister. Distant from MC. Major fight in Tier 7.Can be use to buy and selling information  |
 | **First Opponent (NPC)** | Tier 1 Opponent | Academy classmate who challenges the MC in his first classroom fight. |
 | **Big Sister** | Top Prodigy | Possesses vast fighting knowledge and top-tier skill. Distant/neutral toward MC; endgame benchmark. |
 | **Primary Friends** | Act 1 Allies | Small friend group in Tiers 1–4. One friend is **executed** for going against the school. |
-| **Class Monitor** | Act 1 Semi-Boss | Enforcer of Tier 1–4 order; major mid-Act 1 skill check. |
+| **Class Monitor/representatives** | Act 1 Semi-Boss | Enforcer of Tier 1–4 order; major mid-Act 1 skill check.Alo you need to figth other representatives of thier class(3 div) to get their badge |
 | **Teachers** | Tier 5+ Mentors | Canon fighters unlocked in Tier 5 via **Tuitions** (practice rounds). |
-| **Principal** | Tier 9+ Authority | Unlocks for direct interaction in Tier 9. |
-
----
-
-## 4. Core Gameplay Loop & Combat
-
-### 4.1 Real-Time 2D Brawler Controls (Target)
-- **Move / Jump:** Side-scrolling 2D platform/arena movement.
-- **Light & Heavy Attacks:** Responsive melee combos with hitstop and knockback.
-- **Dodge / Dash & Block / Parry:** Skill-based defense for reading enemy telegraphs.
-- **Finisher / Mercy Window:** When an enemy's HP reaches `0`, combat pauses/slows for the **SPARE** vs. **KILL** decision.
+| **Teacher 1** | Path 1 | tells you can choose path of peace and let your oppent survive.Going against the norms 
+| **Teacher 2** | Path 2 | tells you to become one they want you to  be , it takes a posion to cut down the posion |
 
 ### 4.2 The Spare vs. Kill System
 - **SPARE (Live):**
@@ -61,18 +55,20 @@ Every defeated opponent presents a permanent choice: **SPARE** or **KILL**. Your
 ## 5. Progression Roadmap (10 Tiers / 3 Acts)
 
 ### Act 1: Primary (Tiers 1–4)
-- **Tier 1:** MC arrives at the school, learns the #1 rule, reaches his class, and faces his **first opponent (Classmate NPC)** (wins, then chooses Spare or Kill).
+- **Tier 1:** MC arrives at the school, learns the #1 rule, reaches his class, and classroom teacher shows you basic combat **spare** **kill**(wins, then chooses Spare or Kill).
 - **Tiers 2–3:** MC forms a small circle of friends. One friend rebels against the school and is **executed**, triggering a **death-battle** atmosphere across the school.
 - **Tier 4:** **Class Monitor** semi-boss fight.
 
 ### Act 2: Highschool (Tiers 5–8)
+- **Tier 5:** **Death battle began** - you start to fight your opponents 1 by 1 or in hournds 
 - **Tier 5:** **Tuitions unlock** — practice rounds with canon **Teachers** to learn new techniques/upgrades.
-- **Tier 6:** **Tournament Arc** — strong opponents gather; MC can challenge them to climb ranks.
+- **Tier 6:** **Tournament Arc** — strong opponents gather; MC can challenge them to sow case his strengths.
+- **Tier 6:** **battle continues** — strong opponents gather; MC can challenge them to sow case his strengths.
 - **Tier 7:** **Romance begins** and the **2nd Sister** fight takes place (shaped by prior Spare/Kill history and surviving cast).
 - **Tier 8:** **Romance ends**. Remaining students are selected for the endgame. Player faces a major branch: **do nothing and get out** (early opt-out route/ending) or push onward.
 
 ### Act 3: Coming of Age (Tiers 9–10)
-- **Tier 9:** **Principal** unlocks for interaction. MC chooses what **job / organization** path he wants to pursue.
+- **Tier 9:** **Principal** unlocks for interaction. MC chooses what **job / organization** path he wants to pursue.Also explains why  and how this school  to begin
 - **Tier 10:** **Final Round — Top Rankings** showdown (climax of the climb, Big Sister / #1 contention, and final ending based on cumulative Spare/Kill choices).
 
 ---
