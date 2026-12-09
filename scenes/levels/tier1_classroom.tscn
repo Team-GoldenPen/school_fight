@@ -210,6 +210,13 @@ speaker_name = "Class Roster"
 dialogue_text = "TIER 1 — PRIMARY DIVISION
 Notice: All defeated opponents face your final judgment."
 
+[node name="ClassroomTeacher" parent="." instance=ExtResource("3_inter")]
+position = Vector2(985, 238)
+speaker_name = "Classroom Teacher"
+dialogue_text = "Welcome to Tier 1. Today is a one-day death battle—only #1 leaves.
+Use J/K/U to strike and L right before impact to Parry.
+When an opponent falls or weakens (M), you choose: SPARE or KILL. Until Tier 4, mercy is still yours to give."
+
 [node name="FightTrigger" type="Area2D" parent="."]
 position = Vector2(1070, 140)
 
