@@ -91,8 +91,8 @@ func _play_tier_intro(tier: int) -> void:
 		4:
 			var tier1_note := "I heard you spared your first opponent in class." if GameState.is_spared("tier1_classmate") else "I heard you killed your first opponent without flinching."
 			lines = [
-				{"speaker": "Narrator", "text": "Tier 4: You've survived the Primary death battle. Only the Class Monitor stands in your way."},
-				{"speaker": "Class Monitor", "text": "%s Either way, Act 1 ends here." % tier1_note}
+				{"speaker": "Narrator", "text": "Tier 4: Defeat all 3 Division Representatives to claim their badges. After Tier 4, survival of the fittest begins."},
+				{"speaker": "Class Monitor", "text": "%s Take our 3 badges if you think you're ready for Highschool." % tier1_note}
 			]
 	hud.start_dialogue("tier_%d_intro" % tier, lines)
 
@@ -148,6 +148,8 @@ func _on_mercy_state_changed(_available: bool, _opp: OpponentBase) -> void:
 func _grant_live_mercy(opp: OpponentBase) -> void:
 	player.can_move = false
 	SfxManager.play_choice(true)
+	if GameState.current_tier == 4:
+		GameState.collect_badge(opp.opponent_id)
 	opp.resolve_choice(true)
 	hud.set_mercy_available(false)
 	if _all_opponents_resolved():
@@ -168,6 +170,8 @@ func _on_opponent_downed(_opponent_id: String, display_name: String, opp: Oppone
 
 func _on_hud_choice_made(spared: bool) -> void:
 	if is_instance_valid(pending_opponent):
+		if GameState.current_tier == 4:
+			GameState.collect_badge(pending_opponent.opponent_id)
 		pending_opponent.resolve_choice(spared)
 	pending_opponent = null
 
@@ -212,12 +216,12 @@ func _play_tier_outro(tier: int, last_spared: bool, live_mercy: bool = false) ->
 			]
 			hud.start_dialogue("tier_2_outro", lines, CombatHUD.EndAction.NEXT_TIER)
 		4:
-			GameState.unlock_memory("act1_class_monitor")
-			var summary := "Spared: %d | Killed: %d" % [GameState.spared_opponents.size(), GameState.killed_opponents.size()]
+			GameState.unlock_memory("act1_memories_restored")
+			var summary := "Badges: %d/3 | Spared: %d | Killed: %d" % [GameState.collected_badges.size(), GameState.spared_opponents.size(), GameState.killed_opponents.size()]
 			lines = [
-				{"speaker": "Class Monitor", "text": "Not bad... If you survive Highschool, maybe you'll actually reach the Principal."},
-				{"speaker": "Memory Fragment #2", "text": "You remember a corporate insignia—someone paid for you to be here."},
-				{"speaker": "Act 1 Complete", "text": "Primary (Tiers 1-4) cleared! %s. Next up: Tier 5 Tuitions & Highschool." % summary}
+				{"speaker": "Class Monitor", "text": "All three division badges are yours... From Tier 5 onward, no one holds back."},
+				{"speaker": "Memory Fragment #2", "text": "Your childhood memories flood back! You remember your family—and why you came here: to stop your sister."},
+				{"speaker": "Act 1 Complete", "text": "Primary (Tiers 1-4) cleared! %s. Next up: Tier 5 Tuitions & Teacher Paths." % summary}
 			]
 			hud.start_dialogue("tier_4_outro", lines, CombatHUD.EndAction.REPLAY)
 
