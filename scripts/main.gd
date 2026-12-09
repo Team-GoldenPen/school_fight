@@ -4,6 +4,7 @@ const TIER_SCENES := {
 	1: "res://scenes/levels/tier1_classroom.tscn",
 	2: "res://scenes/levels/tier2_courtyard.tscn",
 	4: "res://scenes/levels/tier4_monitor_hall.tscn",
+	5: "res://scenes/levels/tier5_tuitions.tscn",
 }
 
 @onready var level_root: Node2D = $LevelRoot
@@ -94,6 +95,12 @@ func _play_tier_intro(tier: int) -> void:
 				{"speaker": "Narrator", "text": "Tier 4: Defeat all 3 Division Representatives to claim their badges. After Tier 4, survival of the fittest begins."},
 				{"speaker": "Class Monitor", "text": "%s Take our 3 badges if you think you're ready for Highschool." % tier1_note}
 			]
+		5:
+			var path_text := "Path of Peace" if GameState.teacher_path == "peace" else ("Path of Poison" if GameState.teacher_path == "poison" else "your own path")
+			lines = [
+				{"speaker": "Narrator", "text": "Tier 5 Tuitions: Highschool's death battle begins. Test your skills before the Tier 6 Tournament."},
+				{"speaker": "Tuition Instructor", "text": "Walking %s? Show me if you can survive the real rounds!" % path_text}
+			]
 	hud.start_dialogue("tier_%d_intro" % tier, lines)
 
 
@@ -109,10 +116,28 @@ func _on_dialogue_finished(sequence_id: String) -> void:
 
 func _on_interactable_triggered(speaker: String, lines: Array[String]) -> void:
 	player.can_move = false
+	if speaker.begins_with("Teacher 1"):
+		GameState.set_teacher_path("peace")
+		_refresh_player_bonuses()
+	elif speaker.begins_with("Teacher 2"):
+		GameState.set_teacher_path("poison")
+		_refresh_player_bonuses()
 	var formatted: Array[Dictionary] = []
 	for line in lines:
 		formatted.append({"speaker": speaker, "text": line})
 	hud.start_dialogue("interact", formatted)
+
+
+func _refresh_player_bonuses() -> void:
+	var base_hp := 100
+	var base_regen := 26.0
+	player.max_hp = base_hp + GameState.bonus_max_hp
+	player.current_hp = mini(player.max_hp, player.current_hp + GameState.bonus_max_hp)
+	player.stamina_regen = base_regen + GameState.bonus_stamina_regen
+	player.light_damage = 15 + GameState.bonus_damage
+	player.heavy_damage = 32 + GameState.bonus_damage
+	player.special_damage = 22 + GameState.bonus_damage
+	hud.update_player_hp(player.current_hp, player.max_hp)
 
 
 func _on_fight_trigger_entered(body: Node2D, trigger: Area2D) -> void:
@@ -221,13 +246,24 @@ func _play_tier_outro(tier: int, last_spared: bool, live_mercy: bool = false) ->
 			lines = [
 				{"speaker": "Class Monitor", "text": "All three division badges are yours... From Tier 5 onward, no one holds back."},
 				{"speaker": "Memory Fragment #2", "text": "Your childhood memories flood back! You remember your family—and why you came here: to stop your sister."},
-				{"speaker": "Act 1 Complete", "text": "Primary (Tiers 1-4) cleared! %s. Next up: Tier 5 Tuitions & Teacher Paths." % summary}
+				{"speaker": "Act 1 Complete", "text": "Primary (Tiers 1-4) cleared! %s. Proceeding to Tier 5 Tuitions." % summary}
 			]
-			hud.start_dialogue("tier_4_outro", lines, CombatHUD.EndAction.REPLAY)
+			hud.start_dialogue("tier_4_outro", lines, CombatHUD.EndAction.NEXT_TIER)
+		5:
+			var chosen := "Path of Peace" if GameState.teacher_path == "peace" else ("Path of Poison" if GameState.teacher_path == "poison" else "Unaligned")
+			lines = [
+				{"speaker": "Tuition Instructor", "text": "Good bout. Keep that sharpness for the Tier 6 Tournament."},
+				{"speaker": "Tier 5 Complete", "text": "Teacher Path: %s. Next up: Tier 6 Tournament Arc!" % chosen}
+			]
+			hud.start_dialogue("tier_5_outro", lines, CombatHUD.EndAction.REPLAY)
 
 
 func _on_next_tier_requested() -> void:
-	var next_tier := 2 if GameState.current_tier == 1 else 4
+	var next_tier := 2
+	if GameState.current_tier == 2:
+		next_tier = 4
+	elif GameState.current_tier == 4:
+		next_tier = 5
 	_load_tier(next_tier)
 
 
