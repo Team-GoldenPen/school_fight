@@ -63,6 +63,17 @@ func play_opponent_bark() -> void:
 		_bark_player.play()
 
 
+func stop_opponent_bark() -> void:
+	if _bark_player and _bark_player.playing:
+		_bark_player.stop()
+
+
+func stop_all_combat_sfx() -> void:
+	stop_opponent_bark()
+	if _opp_dmg_player and _opp_dmg_player.playing:
+		_opp_dmg_player.stop()
+
+
 func play_hit(heavy: bool = false) -> void:
 	var freq := 110.0 if heavy else 165.0
 	var dur := 0.14 if heavy else 0.08
