@@ -3,6 +3,7 @@ extends Node
 signal choice_recorded(opponent_id: String, spared: bool)
 signal memory_unlocked(memory_id: String)
 signal badge_collected(badge_id: String)
+signal teacher_path_selected(path_name: String)
 signal tier_changed(new_tier: int)
 
 var current_tier: int = 1
@@ -10,6 +11,10 @@ var spared_opponents: Array[String] = []
 var killed_opponents: Array[String] = []
 var unlocked_memories: Array[String] = []
 var collected_badges: Array[String] = []
+var teacher_path: String = ""
+var bonus_max_hp: int = 0
+var bonus_damage: int = 0
+var bonus_stamina_regen: float = 0.0
 
 
 func reset_run() -> void:
@@ -18,6 +23,10 @@ func reset_run() -> void:
 	killed_opponents.clear()
 	unlocked_memories.clear()
 	collected_badges.clear()
+	teacher_path = ""
+	bonus_max_hp = 0
+	bonus_damage = 0
+	bonus_stamina_regen = 0.0
 	tier_changed.emit(current_tier)
 
 
@@ -54,3 +63,16 @@ func collect_badge(badge_id: String) -> void:
 	if not collected_badges.has(badge_id):
 		collected_badges.append(badge_id)
 		badge_collected.emit(badge_id)
+
+
+func set_teacher_path(path_name: String) -> void:
+	teacher_path = path_name
+	if path_name == "peace":
+		bonus_max_hp = 30
+		bonus_stamina_regen = 8.0
+		bonus_damage = 0
+	elif path_name == "poison":
+		bonus_max_hp = 0
+		bonus_stamina_regen = 0.0
+		bonus_damage = 6
+	teacher_path_selected.emit(path_name)
