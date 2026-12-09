@@ -428,6 +428,7 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 		velocity = knockback
 
 	current_hp = max(0, current_hp - final_dmg)
+	SfxManager.play_opponent_damage()
 	var popup_color := Color(0.55, 0.85, 1.0) if blocked else (Color(1.0, 0.85, 0.3) if state == State.STAGGERED else Color.WHITE)
 	DamagePopup.spawn(get_parent(), global_position, final_dmg, popup_color)
 	hp_changed.emit(current_hp, max_hp)
@@ -501,6 +502,7 @@ func _emit_mercy_if_changed() -> void:
 func _show_bark(text: String) -> void:
 	if text.is_empty() or not _bark_label:
 		return
+	SfxManager.play_opponent_bark()
 	if _bark_tween:
 		_bark_tween.kill()
 	_bark_label.text = text
