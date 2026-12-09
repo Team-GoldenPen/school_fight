@@ -63,6 +63,11 @@ var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 
 
 func _ready() -> void:
+	max_hp += GameState.bonus_max_hp
+	stamina_regen += GameState.bonus_stamina_regen
+	light_damage += GameState.bonus_damage
+	heavy_damage += GameState.bonus_damage
+	special_damage += GameState.bonus_damage
 	current_hp = max_hp
 	current_stamina = max_stamina
 	hitbox.monitoring = false
