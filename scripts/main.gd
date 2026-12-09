@@ -27,6 +27,7 @@ func _ready() -> void:
 
 func _load_tier(tier: int) -> void:
 	SfxManager.stop_fight_bgm()
+	SfxManager.stop_all_combat_sfx()
 	for child in level_root.get_children():
 		level_root.remove_child(child)
 		child.queue_free()
@@ -193,6 +194,7 @@ func _on_opponent_hp_changed(current: int, max_hp: int, opp: OpponentBase) -> vo
 
 
 func _on_opponent_downed(_opponent_id: String, display_name: String, opp: OpponentBase) -> void:
+	SfxManager.stop_all_combat_sfx()
 	player.can_move = false
 	pending_opponent = opp
 	hud.show_morality_choice(display_name)
@@ -280,6 +282,7 @@ func _on_replay_requested() -> void:
 
 func _on_player_died() -> void:
 	SfxManager.stop_fight_bgm()
+	SfxManager.stop_all_combat_sfx()
 	for opp in opponents:
 		if is_instance_valid(opp):
 			opp.is_active = false
