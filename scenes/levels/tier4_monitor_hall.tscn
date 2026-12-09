@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/class_monitor.tscn" id="2_monitor"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/rogue_student.tscn" id="2_rep"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/class_monitor.tscn" id="3_monitor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(960, 32)
@@ -42,7 +43,26 @@ position = Vector2(968, 135)
 shape = SubResource("RectangleShape2D_wall")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(120, 238)
+position = Vector2(100, 238)
 
-[node name="ClassMonitor" parent="." instance=ExtResource("2_monitor")]
-position = Vector2(380, 238)
+[node name="DivARep" parent="." instance=ExtResource("2_rep")]
+position = Vector2(360, 238)
+opponent_id = "div_a_rep"
+display_name = "Division A Rep"
+max_hp = 80
+ai_skill = 0.7
+bark_half_hp = "My division's badge isn't yours yet!"
+bark_low_hp = "Ngh... take the badge if you want!"
+
+[node name="DivBRep" parent="." instance=ExtResource("2_rep")]
+position = Vector2(540, 238)
+opponent_id = "div_b_rep"
+display_name = "Division B Rep"
+max_hp = 90
+ai_skill = 0.75
+bark_half_hp = "Two badges won't save you in Tier 5!"
+bark_low_hp = "You're a monster..."
+
+[node name="ClassMonitor" parent="." instance=ExtResource("3_monitor")]
+position = Vector2(740, 238)
+max_hp = 135
