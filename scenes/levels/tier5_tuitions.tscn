@@ -1,0 +1,95 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/rogue_student.tscn" id="2_instructor"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactable.tscn" id="3_inter"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(960, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(16, 270)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+size = Vector2(32, 200)
+
+[node name="Tier5Tuitions" type="Node2D"]
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 960.0
+offset_bottom = 270.0
+color = Color(0.14, 0.12, 0.1, 1)
+
+[node name="DojoBannerPeace" type="ColorRect" parent="."]
+offset_left = 216.0
+offset_top = 80.0
+offset_right = 264.0
+offset_bottom = 160.0
+color = Color(0.22, 0.45, 0.58, 0.6)
+
+[node name="DojoBannerPoison" type="ColorRect" parent="."]
+offset_left = 396.0
+offset_top = 80.0
+offset_right = 444.0
+offset_bottom = 160.0
+color = Color(0.55, 0.18, 0.25, 0.6)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(480, 254)
+
+[node name="Visual" type="ColorRect" parent="Floor"]
+offset_left = -480.0
+offset_top = -16.0
+offset_right = 480.0
+offset_bottom = 16.0
+color = Color(0.32, 0.24, 0.18, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-8, 135)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(968, 135)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Teacher1Peace" parent="." instance=ExtResource("3_inter")]
+position = Vector2(240, 238)
+speaker_name = "Teacher 1 (Path of Peace)"
+dialogue_text = "Highschool begins now, and the death battle is ruthless—but you don't have to become a monster.
+Choose the Path of Peace: endure, parry, and let your opponents survive against the norms.
+[Tuition Bonus Applied: +30 Max HP & +8 Stamina Regen]"
+
+[node name="Teacher2Poison" parent="." instance=ExtResource("3_inter")]
+position = Vector2(420, 238)
+speaker_name = "Teacher 2 (Path of Poison)"
+dialogue_text = "Forget mercy. If you hesitate from Tier 5 onward, they'll tear you apart.
+Become what they fear—it takes a poison to cut down the poison.
+[Tuition Bonus Applied: +6 Attack Damage]"
+
+[node name="FightTrigger" type="Area2D" parent="."]
+position = Vector2(580, 140)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FightTrigger"]
+shape = SubResource("RectangleShape2D_trigger")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(90, 238)
+
+[node name="TuitionInstructor" parent="." instance=ExtResource("2_instructor")]
+position = Vector2(770, 238)
+opponent_id = "tuition_instructor"
+display_name = "Tuition Instructor"
+max_hp = 120
+move_speed = 115.0
+attack_damage = 16
+ai_skill = 0.78
+bark_half_hp = "Good footwork! Now show me your real resolve!"
+bark_low_hp = "Enough! You're ready for the Tier 6 Tournament!"
+bark_parried = "Clean parry! Keep your guard sharp!"
