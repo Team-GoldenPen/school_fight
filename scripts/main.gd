@@ -26,6 +26,7 @@ func _ready() -> void:
 
 
 func _load_tier(tier: int) -> void:
+	SfxManager.stop_fight_bgm()
 	for child in level_root.get_children():
 		level_root.remove_child(child)
 		child.queue_free()
@@ -109,6 +110,7 @@ func _play_tier_intro(tier: int) -> void:
 func _on_dialogue_finished(sequence_id: String) -> void:
 	if sequence_id.ends_with("_intro"):
 		player.can_move = true
+		SfxManager.start_fight_bgm()
 		for opp in opponents:
 			if is_instance_valid(opp):
 				opp.start_combat()
@@ -180,6 +182,7 @@ func _grant_live_mercy(opp: OpponentBase) -> void:
 	opp.resolve_choice(true)
 	hud.set_mercy_available(false)
 	if _all_opponents_resolved():
+		SfxManager.stop_fight_bgm()
 		_play_tier_outro(GameState.current_tier, true, true)
 	else:
 		player.can_move = true
@@ -203,6 +206,7 @@ func _on_hud_choice_made(spared: bool) -> void:
 	pending_opponent = null
 
 	if _all_opponents_resolved():
+		SfxManager.stop_fight_bgm()
 		_play_tier_outro(GameState.current_tier, spared, false)
 	else:
 		player.can_move = true
@@ -275,6 +279,7 @@ func _on_replay_requested() -> void:
 
 
 func _on_player_died() -> void:
+	SfxManager.stop_fight_bgm()
 	for opp in opponents:
 		if is_instance_valid(opp):
 			opp.is_active = false
