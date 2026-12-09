@@ -443,6 +443,7 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 	if current_hp == 0:
 		state = State.DOWNED
 		visual.color = Color(0.55, 0.55, 0.6)
+		_stop_bark()
 		_emit_mercy_if_changed()
 		opponent_downed.emit(opponent_id, display_name)
 		return
@@ -511,12 +512,23 @@ func _show_bark(text: String) -> void:
 	_bark_tween = create_tween()
 	_bark_tween.tween_interval(1.2)
 	_bark_tween.tween_property(_bark_label, "modulate:a", 0.0, 0.4)
-	_bark_tween.tween_callback(func() -> void: _bark_label.visible = false)
+	_bark_tween.tween_callback(_stop_bark)
+
+
+func _stop_bark() -> void:
+	if _bark_tween:
+		_bark_tween.kill()
+		_bark_tween = null
+	if _bark_label:
+		_bark_label.visible = false
+	SfxManager.stop_opponent_bark()
 
 
 func resolve_choice(spared: bool) -> void:
 	state = State.RESOLVED
 	is_active = false
+	_stop_bark()
+	SfxManager.stop_all_combat_sfx()
 	_emit_mercy_if_changed()
 	GameState.record_choice(opponent_id, spared)
 	if spared:
