@@ -3,6 +3,7 @@ class_name Player
 
 signal hp_changed(current_hp: int, max_hp: int)
 signal stamina_changed(current_stamina: float, max_stamina: float)
+signal action_performed(action_name: String)
 signal player_died
 
 const FRAME_SIZE := Vector2i(48, 48)
@@ -21,16 +22,16 @@ static var _cached_frames: SpriteFrames = null
 
 @export var max_hp: int = 100
 @export var max_stamina: float = 100.0
-@export var stamina_regen: float = 26.0
-@export var move_speed: float = 150.0
-@export var ground_accel: float = 1350.0
-@export var ground_friction: float = 1500.0
-@export var air_accel: float = 950.0
-@export var air_friction: float = 420.0
+@export var stamina_regen: float = 28.0
+@export var move_speed: float = 155.0
+@export var ground_accel: float = 1450.0
+@export var ground_friction: float = 1600.0
+@export var air_accel: float = 1000.0
+@export var air_friction: float = 450.0
 @export var jump_velocity: float = -275.0
 @export var fall_gravity_mult: float = 1.35
-@export var dash_speed: float = 310.0
-@export var dash_cooldown_time: float = 0.25
+@export var dash_speed: float = 315.0
+@export var dash_cooldown_time: float = 0.24
 @export var light_damage: int = 15
 @export var heavy_damage: int = 32
 @export var special_damage: int = 22
@@ -50,10 +51,14 @@ var dash_timer: float = 0.0
 var dash_cooldown: float = 0.0
 var coyote_timer: float = 0.0
 var jump_buffer_timer: float = 0.0
+var stamina_regen_delay: float = 0.0
 var hurt_timer: float = 0.0
 var shake_intensity: float = 0.0
 var combo_step: int = 0
 var combo_reset_timer: float = 0.0
+var _buffered_action: String = ""
+var _buffer_timer: float = 0.0
+var _attack_token: int = 0
 var _active_attack_anim: String = ""
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 
@@ -124,6 +129,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_tick_timers(delta)
+	_capture_action_buffer()
 	_handle_block(delta)
 	_handle_dash()
 	_handle_horizontal_movement(delta)
@@ -151,6 +157,12 @@ func _tick_timers(delta: float) -> void:
 		dash_cooldown -= delta
 	if jump_buffer_timer > 0.0:
 		jump_buffer_timer -= delta
+	if stamina_regen_delay > 0.0:
+		stamina_regen_delay -= delta
+	if _buffer_timer > 0.0:
+		_buffer_timer -= delta
+		if _buffer_timer <= 0.0:
+			_buffered_action = ""
 	if combo_reset_timer > 0.0:
 		combo_reset_timer -= delta
 		if combo_reset_timer <= 0.0:
@@ -162,34 +174,64 @@ func _tick_timers(delta: float) -> void:
 			is_invulnerable = false
 
 
+func _capture_action_buffer() -> void:
+	if Input.is_action_just_pressed("dash"):
+		_buffered_action = "dash"
+		_buffer_timer = 0.15
+	elif Input.is_action_just_pressed("attack_light"):
+		_buffered_action = "light"
+		_buffer_timer = 0.15
+	elif Input.is_action_just_pressed("attack_heavy"):
+		_buffered_action = "heavy"
+		_buffer_timer = 0.15
+	elif Input.is_action_just_pressed("attack_special"):
+		_buffered_action = "special"
+		_buffer_timer = 0.15
+
+
 func _handle_block(delta: float) -> void:
 	var wants_block := Input.is_action_pressed("block") and not is_dashing and not is_attacking and current_stamina > 5.0
 	if wants_block:
 		if not is_blocking:
 			block_elapsed = 0.0
+			action_performed.emit("block")
 		block_elapsed += delta
 		is_blocking = true
 	else:
 		is_blocking = false
 		block_elapsed = 0.0
-		if current_stamina < max_stamina:
+		if stamina_regen_delay <= 0.0 and current_stamina < max_stamina:
 			current_stamina = minf(max_stamina, current_stamina + stamina_regen * delta)
 			stamina_changed.emit(current_stamina, max_stamina)
 
 
 func _handle_dash() -> void:
-	if Input.is_action_just_pressed("dash") and not is_dashing and dash_cooldown <= 0.0 and current_stamina >= 20.0:
-		_spend_stamina(20.0)
-		is_dashing = true
-		is_invulnerable = true
-		is_attacking = false
-		dash_timer = 0.15
-		dash_cooldown = dash_cooldown_time
-		velocity.x = facing * dash_speed
-		SfxManager.play_dash()
-		HitSparks.spawn(get_parent(), global_position + Vector2(0, -4), Color(0.75, 0.85, 0.95), 6)
-		if not is_on_floor():
-			velocity.y = minf(velocity.y, 0.0)
+	if _buffered_action != "dash":
+		return
+	if is_dashing or dash_cooldown > 0.0 or current_stamina < 20.0:
+		return
+
+	_buffered_action = ""
+	_buffer_timer = 0.0
+	_spend_stamina(20.0)
+	_attack_token += 1
+	hitbox.monitoring = false
+	is_attacking = false
+	attack_cooldown = 0.0
+	is_dashing = true
+	is_invulnerable = true
+	dash_timer = 0.16
+	dash_cooldown = dash_cooldown_time
+	var input_dir := Input.get_axis("move_left", "move_right")
+	if input_dir != 0.0:
+		facing = int(sign(input_dir))
+		hitbox.position.x = facing * 18.0
+	velocity.x = facing * dash_speed
+	if not is_on_floor():
+		velocity.y = minf(velocity.y, 0.0)
+	SfxManager.play_dash()
+	action_performed.emit("dash")
+	HitSparks.spawn(get_parent(), global_position + Vector2(0, -4), Color(0.75, 0.85, 0.95), 6)
 
 
 func _handle_horizontal_movement(delta: float) -> void:
@@ -216,68 +258,101 @@ func _handle_jump() -> void:
 		coyote_timer = 0.0
 		jump_buffer_timer = 0.0
 		SfxManager.play_jump()
+		action_performed.emit("jump")
 	if Input.is_action_just_released("jump") and velocity.y < -90.0:
 		velocity.y *= 0.55
 
 
 func _handle_attacks() -> void:
-	if attack_cooldown > 0.0 or is_dashing:
+	if attack_cooldown > 0.0 or is_dashing or _buffered_action.is_empty():
 		return
-	if Input.is_action_just_pressed("attack_light"):
-		combo_step = (combo_step % 3) + 1
-		combo_reset_timer = 0.55
-		match combo_step:
-			1:
-				_perform_attack("attack_light", light_damage - 3, 0.2, Vector2(facing * 75.0, -25.0), 0.03, 40.0)
-			2:
-				_perform_attack("attack_light", light_damage, 0.22, Vector2(facing * 95.0, -35.0), 0.04, 55.0)
-			3:
-				combo_step = 0
-				_perform_attack("attack_heavy", light_damage + 7, 0.34, Vector2(facing * 175.0, -70.0), 0.07, 85.0)
-	elif Input.is_action_just_pressed("attack_heavy") and current_stamina >= 25.0:
-		_spend_stamina(25.0)
-		_perform_attack("attack_heavy", heavy_damage, 0.48, Vector2(facing * 195.0, -75.0), 0.08, 70.0)
-	elif Input.is_action_just_pressed("attack_special") and current_stamina >= 20.0:
-		_spend_stamina(20.0)
-		if is_on_floor():
-			# Launcher / Dash-Uppercut: lunges forward and pops opponent upward
-			_perform_attack("attack_heavy", special_damage, 0.4, Vector2(facing * 95.0, -210.0), 0.06, 175.0)
-		else:
-			# Air Slam: dives downward for heavy impact
-			velocity.y = 240.0
-			_perform_attack("attack_heavy", special_damage + 4, 0.42, Vector2(facing * 150.0, 120.0), 0.07, 90.0)
+	match _buffered_action:
+		"light":
+			_buffered_action = ""
+			_buffer_timer = 0.0
+			combo_step = (combo_step % 3) + 1
+			combo_reset_timer = 0.55
+			action_performed.emit("light")
+			match combo_step:
+				1:
+					_perform_attack("attack_light", light_damage - 3, 0.18, Vector2(facing * 75.0, -25.0), 0.03, 45.0)
+				2:
+					_perform_attack("attack_light", light_damage, 0.2, Vector2(facing * 95.0, -35.0), 0.04, 60.0)
+				3:
+					combo_step = 0
+					_perform_attack("attack_heavy", light_damage + 7, 0.32, Vector2(facing * 175.0, -70.0), 0.07, 90.0)
+		"heavy":
+			if current_stamina < 25.0:
+				return
+			_buffered_action = ""
+			_buffer_timer = 0.0
+			_spend_stamina(25.0)
+			action_performed.emit("heavy")
+			_perform_attack("attack_heavy", heavy_damage, 0.44, Vector2(facing * 195.0, -75.0), 0.08, 75.0)
+		"special":
+			if current_stamina < 20.0:
+				return
+			_buffered_action = ""
+			_buffer_timer = 0.0
+			_spend_stamina(20.0)
+			action_performed.emit("special")
+			if is_on_floor():
+				_perform_attack("attack_heavy", special_damage, 0.38, Vector2(facing * 95.0, -210.0), 0.06, 175.0)
+			else:
+				velocity.y = 240.0
+				_perform_attack("attack_heavy", special_damage + 4, 0.4, Vector2(facing * 150.0, 120.0), 0.07, 95.0)
 
 
 func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback: Vector2, hitstop: float, lunge_speed: float) -> void:
+	_attack_token += 1
+	var my_token := _attack_token
 	attack_cooldown = cooldown
 	is_attacking = true
 	_active_attack_anim = anim_name
 	velocity.x = facing * lunge_speed
 	visual.play(anim_name)
 	hitbox.monitoring = true
-	await get_tree().physics_frame
-	var hit_landed := false
-	for body in hitbox.get_overlapping_bodies():
-		if body is OpponentBase and body.has_method("take_damage"):
-			body.take_damage(damage, knockback)
-			hit_landed = true
-	if hit_landed:
+
+	var hit_bodies: Array[Node] = []
+	var any_hit := false
+	var active_elapsed := 0.0
+	while active_elapsed < 0.11:
+		await get_tree().physics_frame
+		if my_token != _attack_token or is_dead:
+			return
+		active_elapsed += get_physics_process_delta_time()
+		for body in hitbox.get_overlapping_bodies():
+			if body is OpponentBase and not hit_bodies.has(body) and body.has_method("take_damage"):
+				hit_bodies.append(body)
+				body.take_damage(damage, knockback)
+				any_hit = true
+		if any_hit:
+			break
+
+	if my_token != _attack_token or is_dead:
+		return
+
+	if any_hit:
 		var is_heavy_hit := damage >= 20
 		SfxManager.play_hit(is_heavy_hit)
 		HitSparks.spawn(get_parent(), hitbox.global_position, Color(1.0, 0.9, 0.4) if is_heavy_hit else Color.WHITE, 12 if is_heavy_hit else 7)
 		_trigger_camera_shake(2.5 if not is_heavy_hit else 5.0)
 		await _apply_hitstop(hitstop)
-	await get_tree().create_timer(0.1).timeout
+		if my_token != _attack_token or is_dead:
+			return
+
 	hitbox.monitoring = false
-	await get_tree().create_timer(maxf(0.05, cooldown - 0.12)).timeout
-	is_attacking = false
+	var recovery := maxf(0.04, cooldown - 0.11)
+	await get_tree().create_timer(recovery).timeout
+	if my_token == _attack_token:
+		is_attacking = false
 
 
-func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2D = null) -> void:
+func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2D = null, guard_break: bool = false) -> void:
 	if is_invulnerable or is_dead:
 		return
 
-	# Perfect parry if blocked within the first 0.18s of holding block
+	# Perfect parry if blocked within the first 0.18s of holding block (even counters guard-breaks!)
 	if is_blocking and block_elapsed <= 0.18:
 		_trigger_camera_shake(4.5)
 		SfxManager.play_parry()
@@ -287,18 +362,22 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2
 			attacker.on_parried(Vector2(-facing * 150.0, -50.0))
 		return
 
-	var final_damage := int(ceil(amount * 0.25)) if is_blocking else amount
-	if is_blocking:
+	var blocked := is_blocking and not guard_break and current_stamina >= 12.0
+	var final_damage := int(ceil(amount * 0.25)) if blocked else (int(ceil(amount * 0.65)) if (is_blocking and guard_break) else amount)
+	if blocked:
 		_spend_stamina(12.0)
 	else:
+		_attack_token += 1
+		hitbox.monitoring = false
 		is_attacking = false
-		hurt_timer = 0.16
+		is_blocking = false
+		hurt_timer = 0.24 if guard_break else 0.16
 		velocity = knockback
-		_trigger_camera_shake(4.0)
+		_trigger_camera_shake(5.0 if guard_break else 4.0)
 
 	current_hp = max(0, current_hp - final_damage)
-	DamagePopup.spawn(get_parent(), global_position, final_damage, Color(0.6, 0.85, 1.0) if is_blocking else Color(1.0, 0.35, 0.35))
-	SfxManager.play_hit(not is_blocking and final_damage >= 18)
+	DamagePopup.spawn(get_parent(), global_position, final_damage, Color(0.6, 0.85, 1.0) if blocked else Color(1.0, 0.35, 0.35))
+	SfxManager.play_hit((not blocked) and final_damage >= 18)
 	hp_changed.emit(current_hp, max_hp)
 	_flash_hurt()
 	if current_hp == 0 and not is_dead:
@@ -309,7 +388,12 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2
 
 func _spend_stamina(cost: float) -> void:
 	current_stamina = maxf(0.0, current_stamina - cost)
+	stamina_regen_delay = 0.32
 	stamina_changed.emit(current_stamina, max_stamina)
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 func _apply_hitstop(duration: float) -> void:
