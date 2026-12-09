@@ -27,6 +27,7 @@ func _ready() -> void:
 
 func _load_tier(tier: int) -> void:
 	for child in level_root.get_children():
+		level_root.remove_child(child)
 		child.queue_free()
 	opponents.clear()
 	pending_opponent = null
@@ -49,6 +50,7 @@ func _load_tier(tier: int) -> void:
 	for node in current_level.get_children():
 		if node is OpponentBase:
 			var opp := node as OpponentBase
+			opp.set_target(player)
 			opponents.append(opp)
 			opp.hp_changed.connect(_on_opponent_hp_changed.bind(opp))
 			opp.opponent_downed.connect(_on_opponent_downed.bind(opp))
