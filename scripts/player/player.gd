@@ -3,6 +3,7 @@ class_name Player
 
 signal hp_changed(current_hp: int, max_hp: int)
 signal stamina_changed(current_stamina: float, max_stamina: float)
+signal combo_changed(count: int)
 signal action_performed(action_name: String)
 signal player_died
 
@@ -56,6 +57,10 @@ var hurt_timer: float = 0.0
 var shake_intensity: float = 0.0
 var combo_step: int = 0
 var combo_reset_timer: float = 0.0
+var hit_combo: int = 0
+var hit_combo_timer: float = 0.0
+var _counter_timer: float = 0.0
+var _can_jump_cancel: bool = false
 var _buffered_action: String = ""
 var _buffer_timer: float = 0.0
 var _attack_token: int = 0
@@ -167,6 +172,13 @@ func _tick_timers(delta: float) -> void:
 		combo_reset_timer -= delta
 		if combo_reset_timer <= 0.0:
 			combo_step = 0
+	if hit_combo_timer > 0.0:
+		hit_combo_timer -= delta
+		if hit_combo_timer <= 0.0:
+			hit_combo = 0
+			combo_changed.emit(0)
+	if _counter_timer > 0.0:
+		_counter_timer -= delta
 	if dash_timer > 0.0:
 		dash_timer -= delta
 		if dash_timer <= 0.0:
@@ -253,7 +265,13 @@ func _handle_horizontal_movement(delta: float) -> void:
 func _handle_jump() -> void:
 	if Input.is_action_just_pressed("jump"):
 		jump_buffer_timer = 0.12
-	if jump_buffer_timer > 0.0 and coyote_timer > 0.0 and not is_dashing:
+	if jump_buffer_timer > 0.0 and (coyote_timer > 0.0 or _can_jump_cancel) and not is_dashing:
+		if _can_jump_cancel:
+			_can_jump_cancel = false
+			_attack_token += 1
+			hitbox.monitoring = false
+			is_attacking = false
+			attack_cooldown = 0.0
 		velocity.y = jump_velocity
 		coyote_timer = 0.0
 		jump_buffer_timer = 0.0
@@ -313,6 +331,10 @@ func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback:
 	visual.play(anim_name)
 	hitbox.monitoring = true
 
+	var combo_mult := 1.0 + minf(0.3, hit_combo * 0.1)
+	var counter_mult := 1.25 if _counter_timer > 0.0 else 1.0
+	var final_damage := int(round(damage * combo_mult * counter_mult))
+
 	var hit_bodies: Array[Node] = []
 	var any_hit := false
 	var active_elapsed := 0.0
@@ -324,7 +346,7 @@ func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback:
 		for body in hitbox.get_overlapping_bodies():
 			if body is OpponentBase and not hit_bodies.has(body) and body.has_method("take_damage"):
 				hit_bodies.append(body)
-				body.take_damage(damage, knockback)
+				body.take_damage(final_damage, knockback)
 				any_hit = true
 		if any_hit:
 			break
@@ -333,7 +355,13 @@ func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback:
 		return
 
 	if any_hit:
-		var is_heavy_hit := damage >= 20
+		_counter_timer = 0.0
+		hit_combo += 1
+		hit_combo_timer = 2.2
+		combo_changed.emit(hit_combo)
+		if knockback.y <= -180.0:
+			_can_jump_cancel = true
+		var is_heavy_hit := final_damage >= 20
 		SfxManager.play_hit(is_heavy_hit)
 		HitSparks.spawn(get_parent(), hitbox.global_position, Color(1.0, 0.9, 0.4) if is_heavy_hit else Color.WHITE, 12 if is_heavy_hit else 7)
 		_trigger_camera_shake(2.5 if not is_heavy_hit else 5.0)
@@ -346,6 +374,7 @@ func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback:
 	await get_tree().create_timer(recovery).timeout
 	if my_token == _attack_token:
 		is_attacking = false
+		_can_jump_cancel = false
 
 
 func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2D = null, guard_break: bool = false) -> void:
@@ -354,6 +383,9 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2
 
 	# Perfect parry if blocked within the first 0.18s of holding block (even counters guard-breaks!)
 	if is_blocking and block_elapsed <= 0.18:
+		_counter_timer = 1.4
+		current_stamina = minf(max_stamina, current_stamina + 15.0)
+		stamina_changed.emit(current_stamina, max_stamina)
 		_trigger_camera_shake(4.5)
 		SfxManager.play_parry()
 		HitSparks.spawn(get_parent(), global_position + Vector2(facing * 10.0, -18.0), Color(0.5, 0.95, 1.0), 14)
@@ -371,6 +403,10 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2
 		hitbox.monitoring = false
 		is_attacking = false
 		is_blocking = false
+		_can_jump_cancel = false
+		hit_combo = 0
+		hit_combo_timer = 0.0
+		combo_changed.emit(0)
 		hurt_timer = 0.24 if guard_break else 0.16
 		velocity = knockback
 		_trigger_camera_shake(5.0 if guard_break else 4.0)
