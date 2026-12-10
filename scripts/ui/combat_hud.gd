@@ -12,6 +12,7 @@ enum EndAction { NONE, NEXT_TIER, REPLAY }
 @onready var memory_overlay: ColorRect = $MemoryOverlay
 @onready var player_hp_bar: ProgressBar = $TopBar/PlayerBars/PlayerHP
 @onready var player_stamina_bar: ProgressBar = $TopBar/PlayerBars/PlayerStamina
+@onready var combo_label: Label = $TopBar/PlayerBars/ComboLabel
 @onready var opponent_bars: VBoxContainer = $TopBar/OpponentBars
 @onready var opponent_name_label: Label = $TopBar/OpponentBars/OpponentName
 @onready var opponent_hp_bar: ProgressBar = $TopBar/OpponentBars/OpponentHP
@@ -33,7 +34,6 @@ var _current_sequence_id: String = ""
 var _end_action: EndAction = EndAction.NONE
 var _typing_tween: Tween = null
 var _is_typing: bool = false
-var _last_blip_char: int = 0
 
 
 func _ready() -> void:
@@ -69,6 +69,14 @@ func update_player_stamina(current: float, max_stamina: float) -> void:
 	player_stamina_bar.value = current
 
 
+func update_combo(count: int) -> void:
+	if count >= 2:
+		combo_label.text = "COMBO x%d" % count
+		combo_label.visible = true
+	else:
+		combo_label.visible = false
+
+
 func set_mercy_available(available: bool) -> void:
 	mercy_prompt.visible = available
 
@@ -99,12 +107,6 @@ func start_dialogue(sequence_id: String, lines: Array[Dictionary], end_action: E
 	next_button.grab_focus()
 	_advance_dialogue()
 
-
-func _process(_delta: float) -> void:
-	if _is_typing and body_label.visible_characters > _last_blip_char:
-		_last_blip_char = body_label.visible_characters
-		if _last_blip_char % 3 == 0:
-			SfxManager.play_blip()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not dialogue_panel.visible:
@@ -142,7 +144,6 @@ func _advance_dialogue() -> void:
 	var full_text: String = entry.get("text", "")
 	body_label.text = full_text
 	body_label.visible_characters = 0
-	_last_blip_char = 0
 	_is_typing = true
 	if _typing_tween:
 		_typing_tween.kill()
