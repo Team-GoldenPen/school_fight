@@ -38,6 +38,13 @@ custom_minimum_size = Vector2(150, 6)
 layout_mode = 2
 show_percentage = false
 
+[node name="ComboLabel" type="Label" parent="TopBar/PlayerBars"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 9
+text = "COMBO x2"
+
 [node name="TierLabel" type="Label" parent="TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
