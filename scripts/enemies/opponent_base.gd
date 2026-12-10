@@ -37,6 +37,7 @@ var _adapt_bark_cooldown: float = 0.0
 var _last_mercy_available: bool = false
 var _bark_label: Label = null
 var _bark_tween: Tween = null
+var _telegraph_label: Label = null
 var _pattern_history: Array[String] = []
 var _player_block_hold: float = 0.0
 var _dominant_pattern: String = ""
@@ -56,6 +57,13 @@ func _ready() -> void:
 	_bark_label.custom_minimum_size = Vector2(130.0, 14.0)
 	_bark_label.visible = false
 	add_child(_bark_label)
+	_telegraph_label = Label.new()
+	_telegraph_label.add_theme_font_size_override("font_size", 8)
+	_telegraph_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_telegraph_label.position = Vector2(-40.0, -42.0)
+	_telegraph_label.custom_minimum_size = Vector2(80.0, 12.0)
+	_telegraph_label.visible = false
+	add_child(_telegraph_label)
 	var found := get_tree().get_first_node_in_group("player")
 	if found:
 		set_target(found)
@@ -342,19 +350,24 @@ func _start_specific_windup(attack_kind: AttackType) -> void:
 		AttackType.LIGHT:
 			state_timer = 0.22
 			visual.color = Color(1.0, 0.68, 0.25)
+			_show_telegraph("!", Color(1.0, 0.78, 0.3))
 		AttackType.LUNGE:
 			state_timer = 0.18
 			visual.color = Color(1.0, 0.55, 0.2)
+			_show_telegraph("LUNGE!", Color(1.0, 0.65, 0.25))
 		AttackType.HEAVY:
 			state_timer = 0.42
 			visual.color = Color(1.0, 0.85, 0.2)
+			_show_telegraph("HEAVY!", Color(1.0, 0.9, 0.2))
 		AttackType.GUARD_BREAK:
 			state_timer = 0.46
 			visual.color = Color(1.0, 0.25, 0.15)
+			_show_telegraph("GUARD BREAK!", Color(1.0, 0.3, 0.25))
 	state = State.WINDUP
 
 
 func _strike_target() -> void:
+	_hide_telegraph()
 	var dmg := attack_damage
 	var kb_force := 125.0
 	var recover_time := 0.32
@@ -443,6 +456,7 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 	if current_hp == 0:
 		state = State.DOWNED
 		visual.color = Color(0.55, 0.55, 0.6)
+		_hide_telegraph()
 		_stop_bark()
 		_emit_mercy_if_changed()
 		opponent_downed.emit(opponent_id, display_name)
@@ -470,6 +484,7 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 
 	state = State.HURT
 	state_timer = 0.14
+	_hide_telegraph()
 	visual.color = Color(1.0, 1.0, 1.0)
 	_emit_mercy_if_changed()
 
@@ -477,6 +492,7 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 func on_parried(knockback: Vector2) -> void:
 	if state == State.DOWNED or state == State.RESOLVED:
 		return
+	_hide_telegraph()
 	velocity = knockback
 	consecutive_hits = 0
 	state = State.STAGGERED
@@ -498,6 +514,18 @@ func _emit_mercy_if_changed() -> void:
 	if avail != _last_mercy_available:
 		_last_mercy_available = avail
 		mercy_state_changed.emit(avail)
+
+
+func _show_telegraph(text: String, color: Color) -> void:
+	if _telegraph_label:
+		_telegraph_label.text = text
+		_telegraph_label.modulate = color
+		_telegraph_label.visible = true
+
+
+func _hide_telegraph() -> void:
+	if _telegraph_label:
+		_telegraph_label.visible = false
 
 
 func _show_bark(text: String) -> void:
