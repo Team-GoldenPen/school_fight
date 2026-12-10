@@ -45,9 +45,11 @@ func _load_tier(tier: int) -> void:
 	player.can_move = false
 	player.hp_changed.connect(hud.update_player_hp)
 	player.stamina_changed.connect(hud.update_player_stamina)
+	player.combo_changed.connect(hud.update_combo)
 	player.player_died.connect(_on_player_died)
 	hud.update_player_hp(player.current_hp, player.max_hp)
 	hud.update_player_stamina(player.current_stamina, player.max_stamina)
+	hud.update_combo(0)
 
 	for node in current_level.get_children():
 		if node is OpponentBase:
