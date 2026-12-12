@@ -41,6 +41,13 @@ its a one day death battle
 | **Teacher 1** | Path 1 | tells you can choose path of peace and let your oppent survive.Going against the norms 
 | **Teacher 2** | Path 2 | tells you to become one they want you to  be , it takes a posion to cut down the posion |
 
+| **friend 1** | childhood friend| mc doesn't time with him and little later he got executed  
+
+| **friend 2** | 2nd childhood friend | mcs rival and over all interactive npc , will fight you here n there like blue in pokemon firered|
+
+| **tution teacher** | practice place| teacher that helps you in overall , a strong and cool teacher with charisma of respect|
+
+
 ### 4.2 The Spare vs. Kill System
 - **SPARE (Live):**
   - Opponent survives and may reappear in later Tiers (as an ally, tuition partner, tournament rival, or romance/story thread).
