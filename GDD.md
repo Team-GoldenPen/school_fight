@@ -38,14 +38,11 @@ its a one day death battle
 | **Primary Friends** | Act 1 Allies | Small friend group in Tiers 1–4. One friend is **executed** for going against the school. |
 | **Class Monitor/representatives** | Act 1 Semi-Boss | Enforcer of Tier 1–4 order; major mid-Act 1 skill check.Alo you need to figth other representatives of thier class(3 div) to get their badge |
 | **Teachers** | Tier 5+ Mentors | Canon fighters unlocked in Tier 5 via **Tuitions** (practice rounds). |
-| **Teacher 1** | Path 1 | tells you can choose path of peace and let your oppent survive.Going against the norms 
+| **Teacher 1** | Path 1 | tells you can choose path of peace and let your oppent survive.Going against the norms |
 | **Teacher 2** | Path 2 | tells you to become one they want you to  be , it takes a posion to cut down the posion |
-
-| **friend 1** | childhood friend| mc doesn't time with him and little later he got executed  
-
-| **friend 2** | 2nd childhood friend | mcs rival and over all interactive npc , will fight you here n there like blue in pokemon firered|
-
-| **tution teacher** | practice place| teacher that helps you in overall , a strong and cool teacher with charisma of respect|
+| **friend 1** | childhood friend | mc doesn't time with him and little later he got executed |
+| **friend 2** | 2nd childhood friend | mcs rival and over all interactive npc , will fight you here n there like blue in pokemon firered |
+| **tution teacher** | practice place | teacher that helps you in overall , a strong and cool teacher with charisma of respect |
 
 
 ### 4.2 The Spare vs. Kill System
