@@ -5,6 +5,7 @@ signal memory_unlocked(memory_id: String)
 signal badge_collected(badge_id: String)
 signal teacher_path_selected(path_name: String)
 signal tier_changed(new_tier: int)
+signal story_flag_set(flag_key: String, value: Variant)
 
 var current_tier: int = 1
 var spared_opponents: Array[String] = []
@@ -15,6 +16,8 @@ var teacher_path: String = ""
 var bonus_max_hp: int = 0
 var bonus_damage: int = 0
 var bonus_stamina_regen: float = 0.0
+var story_flags: Dictionary = {}
+var prologue_completed: bool = false
 
 
 func reset_run() -> void:
@@ -27,6 +30,8 @@ func reset_run() -> void:
 	bonus_max_hp = 0
 	bonus_damage = 0
 	bonus_stamina_regen = 0.0
+	story_flags.clear()
+	prologue_completed = false
 	tier_changed.emit(current_tier)
 
 
@@ -76,3 +81,12 @@ func set_teacher_path(path_name: String) -> void:
 		bonus_stamina_regen = 0.0
 		bonus_damage = 6
 	teacher_path_selected.emit(path_name)
+
+
+func set_story_flag(flag_key: String, value: Variant) -> void:
+	story_flags[flag_key] = value
+	story_flag_set.emit(flag_key, value)
+
+
+func get_story_flag(flag_key: String, default_value: Variant = null) -> Variant:
+	return story_flags.get(flag_key, default_value)
