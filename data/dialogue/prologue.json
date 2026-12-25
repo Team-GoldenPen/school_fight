@@ -1,0 +1,198 @@
+{
+  "flashback_intro": [
+    {
+      "speaker": "",
+      "text": "I am in 6th grade this year. Rachel is in 4th... you in 2nd."
+    },
+    {
+      "speaker": "",
+      "text": "I remember being in 4th back then. I never thought time would fly by this fast."
+    },
+    {
+      "speaker": "",
+      "text": "You will reach 6th grade too, Evan... when you do... will I look different too?"
+    }
+  ],
+  "classroom_wakeup": [
+    {
+      "speaker": "Homeroom Teacher",
+      "text": "E... Evan... EVAN!!"
+    },
+    {
+      "speaker": "Homeroom Teacher",
+      "text": "Evan, you're awake? You looked tired. What were you up to last night?"
+    },
+    {
+      "speaker": "Evan",
+      "text": "Nothing much, just studying for exams."
+    },
+    {
+      "speaker": "Homeroom Teacher",
+      "text": "Oh c'mon, there's no way you'd tire yourself out just studying... what were you really up to?",
+      "choices": [
+        {
+          "text": "... (Say nothing)",
+          "flag_key": "teacher_dream_answer",
+          "flag_value": "silent",
+          "reply": [
+            {
+              "speaker": "Homeroom Teacher",
+              "text": "It's fine if you don't want to answer it."
+            }
+          ]
+        },
+        {
+          "text": "I had a bad dream.",
+          "flag_key": "teacher_dream_answer",
+          "flag_value": "bad_dream",
+          "reply": [
+            {
+              "speaker": "Homeroom Teacher",
+              "text": "So you had a bad dream? What was it about? Maybe we can talk about that later."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "speaker": "Homeroom Teacher",
+      "text": "So class is starting. You got the basics right? Seems like you need a revision too."
+    },
+    {
+      "speaker": "Homeroom Teacher",
+      "text": "Let's get it started."
+    }
+  ],
+  "teacher_post_tutorial": [
+    {
+      "speaker": "Homeroom Teacher",
+      "text": "Now don't forget the basics, ok? Always remember—a good building stands firm on a great foundation."
+    },
+    {
+      "speaker": "Evan",
+      "text": "Yes, sir."
+    },
+    {
+      "speaker": "Homeroom Teacher",
+      "text": "Evan! Don't forget about this, but... if anything happens, I am on your side."
+    },
+    {
+      "speaker": "Evan",
+      "text": "Yes, I'll remember that."
+    }
+  ],
+  "samuel_intro": [
+    {
+      "speaker": "Samuel",
+      "text": "So, what's up?"
+    },
+    {
+      "speaker": "Evan",
+      "text": "Why don't you guess?"
+    },
+    {
+      "speaker": "Samuel",
+      "text": "What did I do? Did that teacher scold you? C'mon, every teacher here is no good—like I always say, don't trust anyone."
+    },
+    {
+      "speaker": "Samuel",
+      "text": "Anyways, let's play Floor is Lava! Just don't step on the wrong block."
+    },
+    {
+      "speaker": "Evan",
+      "text": "Fine. You go first—I'll catch you."
+    }
+  ],
+  "samuel_lava_fail": [
+    {
+      "speaker": "Samuel",
+      "text": "Haha, wrong block! Don't step on the red ones—try again!"
+    }
+  ],
+  "samuel_outro": [
+    {
+      "speaker": "Samuel",
+      "text": "Not bad, Evan! See you tomorrow—remember what I said about the teachers."
+    },
+    {
+      "speaker": "Evan (Thinking)",
+      "text": "It was a pleasant evening. I just didn't want to go home... surrounded by my sisters, I don't like that."
+    }
+  ],
+  "home_hailey": [
+    {
+      "speaker": "???",
+      "text": "Oh, look who has come. How does it feel to waste our parents' money? Maybe I would like a taste of it too."
+    },
+    {
+      "speaker": "Evan",
+      "text": "You better watch your tongue, Hailey. We're only siblings by blood—I've got no obligation to follow your footsteps to entertain our parents."
+    },
+    {
+      "speaker": "Hailey",
+      "text": "Oh sure you don't, but you're sullying my name at least. I don't want you to be a burden to me. Better if you weren't here."
+    }
+  ],
+  "home_rachel": [
+    {
+      "speaker": "Rachel",
+      "text": "You ok, Evan? She isn't in the mood these days. Well, papers are coming up—she's got a responsibility to handle."
+    },
+    {
+      "speaker": "Evan",
+      "text": "I understand she has things to take care of, but being mean to others just because of that... that's not right either."
+    },
+    {
+      "speaker": "Rachel",
+      "text": "Doesn't matter. Neither you nor I are as good as her."
+    },
+    {
+      "speaker": "Evan",
+      "text": "...But you're still aiming for it, right? To the top? There's no way you wouldn't."
+    },
+    {
+      "speaker": "Rachel",
+      "text": "You can say that... I guess we're siblings after all."
+    },
+    {
+      "speaker": "Evan",
+      "text": "Better give your best, Rachel."
+    }
+  ],
+  "dream_aby": [
+    {
+      "speaker": "Narrator",
+      "text": "The day is over. In a dream, Evan is playing behind the bus with his friend."
+    },
+    {
+      "speaker": "Aby",
+      "text": "You're still no good at running, aren't you? I caught you pretty fast."
+    },
+    {
+      "speaker": "Evan",
+      "text": "Aby, you're bigger and taller than me—I wasn't expecting to win either. You hide this time, I'll catch you."
+    },
+    {
+      "speaker": "Aby",
+      "text": "Try your best."
+    },
+    {
+      "speaker": "Evan",
+      "text": "I always liked that phase a lot. I wonder... even after a few years, will we still be playing like this?"
+    },
+    {
+      "speaker": "Evan",
+      "text": "At least I wish."
+    }
+  ],
+  "arc1_title": [
+    {
+      "speaker": "",
+      "text": "STAGS PARADISE"
+    },
+    {
+      "speaker": "",
+      "text": "Arc 1 — Samuel"
+    }
+  ]
+}
