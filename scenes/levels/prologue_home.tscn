@@ -1,0 +1,128 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(520, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(16, 270)
+
+[node name="PrologueHome" type="Node2D"]
+
+[node name="WallBackground" type="ColorRect" parent="."]
+offset_right = 520.0
+offset_bottom = 270.0
+color = Color(0.24, 0.19, 0.17, 1)
+
+[node name="UpperWall" type="ColorRect" parent="."]
+offset_right = 520.0
+offset_bottom = 178.0
+color = Color(0.32, 0.25, 0.22, 1)
+
+[node name="EveningWindow" type="ColorRect" parent="."]
+offset_left = 196.0
+offset_top = 86.0
+offset_right = 296.0
+offset_bottom = 150.0
+color = Color(0.86, 0.56, 0.34, 1)
+
+[node name="WindowFrameV" type="ColorRect" parent="EveningWindow"]
+offset_left = 48.0
+offset_right = 52.0
+offset_bottom = 64.0
+color = Color(0.22, 0.16, 0.14, 1)
+
+[node name="WindowFrameH" type="ColorRect" parent="EveningWindow"]
+offset_top = 30.0
+offset_right = 100.0
+offset_bottom = 34.0
+color = Color(0.22, 0.16, 0.14, 1)
+
+[node name="Door" type="ColorRect" parent="."]
+offset_left = 36.0
+offset_top = 158.0
+offset_right = 76.0
+offset_bottom = 238.0
+color = Color(0.18, 0.12, 0.1, 1)
+
+[node name="DiningTable" type="ColorRect" parent="."]
+offset_left = 206.0
+offset_top = 206.0
+offset_right = 310.0
+offset_bottom = 214.0
+color = Color(0.45, 0.29, 0.18, 1)
+
+[node name="TableLegL" type="ColorRect" parent="DiningTable"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 14.0
+offset_bottom = 32.0
+color = Color(0.35, 0.22, 0.13, 1)
+
+[node name="TableLegR" type="ColorRect" parent="DiningTable"]
+offset_left = 90.0
+offset_top = 8.0
+offset_right = 96.0
+offset_bottom = 32.0
+color = Color(0.35, 0.22, 0.13, 1)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(260, 254)
+
+[node name="Visual" type="ColorRect" parent="Floor"]
+offset_left = -260.0
+offset_top = -16.0
+offset_right = 260.0
+offset_bottom = 16.0
+color = Color(0.38, 0.25, 0.17, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-8, 135)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(528, 135)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="HaileySprite" type="ColorRect" parent="."]
+offset_left = 292.0
+offset_top = 200.0
+offset_right = 310.0
+offset_bottom = 238.0
+color = Color(0.68, 0.22, 0.34, 1)
+
+[node name="HaileyLabel" type="Label" parent="HaileySprite"]
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 32.0
+offset_bottom = -2.0
+theme_override_font_sizes/font_size = 8
+text = "Hailey"
+horizontal_alignment = 1
+
+[node name="RachelSprite" type="ColorRect" parent="."]
+offset_left = 368.0
+offset_top = 202.0
+offset_right = 386.0
+offset_bottom = 238.0
+color = Color(0.38, 0.62, 0.82, 1)
+
+[node name="RachelLabel" type="Label" parent="RachelSprite"]
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 32.0
+offset_bottom = -2.0
+theme_override_font_sizes/font_size = 8
+text = "Rachel"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(110, 238)
