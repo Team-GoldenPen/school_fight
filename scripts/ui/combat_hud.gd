@@ -3,11 +3,14 @@ class_name CombatHUD
 
 signal choice_made(spared: bool)
 signal dialogue_finished(sequence_id: String)
+signal dialogue_choice_selected(sequence_id: String, flag_key: String, flag_value: String)
 signal next_tier_requested
 signal replay_requested
 
 enum EndAction { NONE, NEXT_TIER, REPLAY }
 
+@onready var top_bar: HBoxContainer = $TopBar
+@onready var player_bars: VBoxContainer = $TopBar/PlayerBars
 @onready var tier_label: Label = $TopBar/TierLabel
 @onready var memory_overlay: ColorRect = $MemoryOverlay
 @onready var player_hp_bar: ProgressBar = $TopBar/PlayerBars/PlayerHP
@@ -24,21 +27,30 @@ enum EndAction { NONE, NEXT_TIER, REPLAY }
 @onready var dialogue_panel: PanelContainer = $DialoguePanel
 @onready var speaker_label: Label = $DialoguePanel/VBox/SpeakerLabel
 @onready var body_label: Label = $DialoguePanel/VBox/BodyLabel
+@onready var choices_box: VBoxContainer = $DialoguePanel/VBox/ChoicesBox
 @onready var next_button: Button = $DialoguePanel/VBox/Buttons/NextButton
 @onready var continue_button: Button = $DialoguePanel/VBox/Buttons/ContinueButton
 @onready var replay_button: Button = $DialoguePanel/VBox/Buttons/ReplayButton
 @onready var status_label: Label = $StatusLabel
+@onready var cutscene_overlay: ColorRect = $CutsceneOverlay
+@onready var cutscene_label: Label = $CutsceneOverlay/CutsceneLabel
+@onready var cutscene_hint: Label = $CutsceneOverlay/CutsceneHint
 
 var _dialogue_queue: Array[Dictionary] = []
 var _current_sequence_id: String = ""
 var _end_action: EndAction = EndAction.NONE
 var _typing_tween: Tween = null
 var _is_typing: bool = false
+var _is_cutscene: bool = false
+var _awaiting_choice: bool = false
+var _pending_choices: Array = []
 
 
 func _ready() -> void:
 	choice_panel.visible = false
 	dialogue_panel.visible = false
+	cutscene_overlay.visible = false
+	choices_box.visible = false
 	mercy_prompt.visible = false
 	status_label.text = "A/D: Move | W/Space: Jump | Shift: Dash | J/K/U: Attack | L: Parry | E: Interact | M: Mercy"
 	update_tier_label(GameState.current_tier)
@@ -57,6 +69,19 @@ func _ready() -> void:
 
 func update_tier_label(tier: int) -> void:
 	tier_label.text = "Tier %d" % tier
+
+
+func update_tier_label_text(text: String) -> void:
+	tier_label.text = text
+
+
+func set_hud_bars_visible(is_visible: bool) -> void:
+	player_bars.visible = is_visible
+	opponent_bars.visible = is_visible if is_visible else false
+
+
+func set_status_text(text: String) -> void:
+	status_label.text = text
 
 
 func update_player_hp(current: int, max_hp: int) -> void:
@@ -97,21 +122,49 @@ func update_opponent_hp(current: int, max_hp: int) -> void:
 
 
 func start_dialogue(sequence_id: String, lines: Array[Dictionary], end_action: EndAction = EndAction.NONE) -> void:
+	_clear_choices()
+	_is_cutscene = false
+	cutscene_overlay.visible = false
 	_current_sequence_id = sequence_id
 	_dialogue_queue = lines.duplicate()
 	_end_action = end_action
 	continue_button.visible = false
 	replay_button.visible = false
 	next_button.visible = true
+	dialogue_panel.offset_top = 172.0
 	dialogue_panel.visible = true
 	next_button.grab_focus()
 	_advance_dialogue()
 
 
+func start_cutscene(sequence_id: String, lines: Array[Dictionary], end_action: EndAction = EndAction.NONE) -> void:
+	_clear_choices()
+	_is_cutscene = true
+	dialogue_panel.visible = false
+	_current_sequence_id = sequence_id
+	_dialogue_queue = lines.duplicate()
+	_end_action = end_action
+	cutscene_overlay.visible = true
+	cutscene_hint.text = "[Enter] Next"
+	_advance_cutscene()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _is_cutscene and cutscene_overlay.visible:
+		if event.is_action_pressed("ui_accept") and not event.is_echo():
+			_advance_cutscene()
+			get_viewport().set_input_as_handled()
+		return
+
 	if not dialogue_panel.visible:
 		return
-		
+
+	if _awaiting_choice:
+		if _is_typing and event.is_action_pressed("ui_accept") and not event.is_echo():
+			_finish_typing_now()
+			get_viewport().set_input_as_handled()
+		return
+
 	if event.is_action_pressed("ui_accept") and not event.is_echo():
 		if _is_typing or next_button.visible:
 			_advance_dialogue()
@@ -119,15 +172,104 @@ func _unhandled_input(event: InputEvent) -> void:
 			continue_button.pressed.emit()
 		elif replay_button.visible:
 			replay_button.pressed.emit()
-		
+
 		get_viewport().set_input_as_handled()
 
-func _advance_dialogue() -> void:
+
+func _advance_cutscene() -> void:
 	if _is_typing:
 		if _typing_tween:
 			_typing_tween.kill()
-		body_label.visible_characters = -1
+		cutscene_label.visible_characters = -1
 		_is_typing = false
+		return
+
+	if _dialogue_queue.is_empty():
+		cutscene_overlay.visible = false
+		_is_cutscene = false
+		dialogue_finished.emit(_current_sequence_id)
+		return
+
+	var entry: Dictionary = _dialogue_queue.pop_front()
+	var full_text: String = str(entry.get("text", ""))
+	cutscene_label.text = full_text
+	cutscene_label.visible_characters = 0
+	_is_typing = true
+	if _typing_tween:
+		_typing_tween.kill()
+	_typing_tween = create_tween()
+	_typing_tween.tween_property(cutscene_label, "visible_characters", full_text.length(), maxf(0.3, full_text.length() * 0.022))
+	_typing_tween.tween_callback(func() -> void: _is_typing = false)
+	cutscene_hint.text = "[Enter] Continue" if _dialogue_queue.is_empty() else "[Enter] Next"
+
+
+func _finish_typing_now() -> void:
+	if _typing_tween:
+		_typing_tween.kill()
+	if _is_cutscene:
+		cutscene_label.visible_characters = -1
+	else:
+		body_label.visible_characters = -1
+	_is_typing = false
+	if _awaiting_choice:
+		_present_choices()
+
+
+func _clear_choices() -> void:
+	_awaiting_choice = false
+	_pending_choices.clear()
+	for child in choices_box.get_children():
+		child.queue_free()
+	choices_box.visible = false
+	dialogue_panel.offset_top = 172.0
+
+
+func _present_choices() -> void:
+	if _pending_choices.is_empty():
+		return
+	for child in choices_box.get_children():
+		child.queue_free()
+	dialogue_panel.offset_top = 128.0
+	choices_box.visible = true
+	next_button.visible = false
+	var first_btn: Button = null
+	for choice_var in _pending_choices:
+		var choice: Dictionary = choice_var
+		var btn := Button.new()
+		btn.text = str(choice.get("text", "..."))
+		btn.add_theme_font_size_override("font_size", 9)
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.pressed.connect(_on_dialogue_choice_pressed.bind(choice))
+		choices_box.add_child(btn)
+		if first_btn == null:
+			first_btn = btn
+	if first_btn:
+		first_btn.grab_focus()
+
+
+func _on_dialogue_choice_pressed(choice: Dictionary) -> void:
+	var flag_key := str(choice.get("flag_key", ""))
+	var flag_value := str(choice.get("flag_value", ""))
+	if not flag_key.is_empty():
+		GameState.set_story_flag(flag_key, flag_value)
+		dialogue_choice_selected.emit(_current_sequence_id, flag_key, flag_value)
+
+	var reply_lines: Array = choice.get("reply", [])
+	for i in range(reply_lines.size() - 1, -1, -1):
+		_dialogue_queue.push_front(reply_lines[i])
+
+	_clear_choices()
+	next_button.visible = true
+	next_button.grab_focus()
+	_advance_dialogue()
+
+
+func _advance_dialogue() -> void:
+	if _is_typing:
+		_finish_typing_now()
+		return
+
+	if _awaiting_choice:
 		return
 
 	if _dialogue_queue.is_empty():
@@ -137,21 +279,38 @@ func _advance_dialogue() -> void:
 		return
 
 	var entry: Dictionary = _dialogue_queue.pop_front()
-	var speaker: String = entry.get("speaker", "Narrator")
+	var speaker: String = str(entry.get("speaker", "Narrator"))
 	speaker_label.text = speaker
+	speaker_label.visible = not speaker.is_empty()
 	if speaker.begins_with("Memory Fragment"):
 		_trigger_memory_vignette()
-	var full_text: String = entry.get("text", "")
+	var full_text: String = str(entry.get("text", ""))
 	body_label.text = full_text
 	body_label.visible_characters = 0
+	var choices_val = entry.get("choices", [])
+	if choices_val is Array and not choices_val.is_empty():
+		_awaiting_choice = true
+		_pending_choices = choices_val.duplicate()
+		next_button.visible = false
+	else:
+		_awaiting_choice = false
+		_pending_choices.clear()
+		choices_box.visible = false
+		dialogue_panel.offset_top = 172.0
+		next_button.visible = true
+
 	_is_typing = true
 	if _typing_tween:
 		_typing_tween.kill()
 	_typing_tween = create_tween()
 	_typing_tween.tween_property(body_label, "visible_characters", full_text.length(), maxf(0.25, full_text.length() * 0.018))
-	_typing_tween.tween_callback(func() -> void: _is_typing = false)
+	_typing_tween.tween_callback(func() -> void:
+		_is_typing = false
+		if _awaiting_choice:
+			_present_choices()
+	)
 
-	if _dialogue_queue.is_empty() and _end_action != EndAction.NONE:
+	if not _awaiting_choice and _dialogue_queue.is_empty() and _end_action != EndAction.NONE:
 		next_button.visible = false
 		continue_button.visible = (_end_action == EndAction.NEXT_TIER)
 		replay_button.visible = (_end_action == EndAction.REPLAY)
