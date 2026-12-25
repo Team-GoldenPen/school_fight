@@ -1,0 +1,111 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/classmate_npc.tscn" id="2_npc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/ceiling.png" id="3_ceiling"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/base_platform.png" id="4_floor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/door.png" id="5_door"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/window.png" id="6_window"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/wardrobe.png" id="7_locker"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(560, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(16, 270)
+
+[node name="PrologueClassroom" type="Node2D"]
+
+[node name="WallBackground" type="ColorRect" parent="."]
+offset_right = 560.0
+offset_bottom = 270.0
+color = Color(0.95, 0.96, 0.97, 1)
+
+[node name="BaseboardTrim" type="ColorRect" parent="."]
+offset_top = 228.0
+offset_right = 560.0
+offset_bottom = 238.0
+color = Color(0.96, 0.83, 0.55, 1)
+
+[node name="Ceiling" type="TextureRect" parent="."]
+texture_repeat = 2
+offset_right = 560.0
+offset_bottom = 26.0
+texture = ExtResource("3_ceiling")
+stretch_mode = 1
+
+[node name="Door1" type="Sprite2D" parent="."]
+position = Vector2(96, 207)
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("5_door")
+
+[node name="Window1" type="Sprite2D" parent="."]
+position = Vector2(240, 154)
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("6_window")
+
+[node name="Locker1" type="Sprite2D" parent="."]
+position = Vector2(390, 214)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("7_locker")
+
+[node name="Locker2" type="Sprite2D" parent="."]
+position = Vector2(408, 214)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("7_locker")
+
+[node name="Chalkboard" type="ColorRect" parent="."]
+offset_left = 152.0
+offset_top = 152.0
+offset_right = 336.0
+offset_bottom = 202.0
+color = Color(0.16, 0.28, 0.22, 1)
+
+[node name="ChalkboardFrame" type="ColorRect" parent="."]
+offset_left = 152.0
+offset_top = 200.0
+offset_right = 336.0
+offset_bottom = 204.0
+color = Color(0.55, 0.36, 0.2, 1)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(280, 254)
+
+[node name="Visual" type="TextureRect" parent="Floor"]
+texture_repeat = 2
+offset_left = -280.0
+offset_top = -19.0
+offset_right = 280.0
+offset_bottom = 16.0
+texture = ExtResource("4_floor")
+stretch_mode = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-8, 135)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(568, 135)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(160, 238)
+
+[node name="HomeroomTeacher" parent="." instance=ExtResource("2_npc")]
+position = Vector2(310, 238)
+opponent_id = "prologue_teacher"
+display_name = "Homeroom Teacher"
+max_hp = 80
+move_speed = 92.0
+attack_damage = 6
+ai_skill = 0.4
+bark_half_hp = "Good! Keep your foundation strong."
+bark_low_hp = "Well done—let's pause there."
+bark_parried = "Nice parry!"
