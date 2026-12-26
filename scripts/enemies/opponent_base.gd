@@ -575,6 +575,8 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO) -> void:
 		_set_visual_tint(Color(0.55, 0.55, 0.6))
 		_hide_telegraph()
 		_stop_bark()
+		if visual and visual.sprite_frames:
+			visual.play("downed")
 		_emit_mercy_if_changed()
 		opponent_downed.emit(opponent_id, display_name)
 		return
@@ -682,6 +684,9 @@ func resolve_choice(spared: bool) -> void:
 		velocity = Vector2.ZERO
 		set_physics_process(false)
 		z_index = -5
+		if visual and visual.sprite_frames:
+			if visual.animation != "downed":
+				visual.play("downed")
 		_set_visual_tint(Color(0.45, 0.85, 1.0, 0.55))
 		if _name_label:
 			_name_label.modulate = Color(0.75, 0.9, 1.0, 0.6)
