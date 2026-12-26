@@ -1,7 +1,14 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/rogue_student.tscn" id="2_rogue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier2_courtyard/sky.png" id="3_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier2_courtyard/academy.png" id="4_academy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier2_courtyard/floor.png" id="5_floor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier2_courtyard/iron_gate.png" id="6_gate"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier2_courtyard/caution_pillar.png" id="7_pillar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier2_courtyard/broken_bench.png" id="8_bench"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier2_courtyard/cctv_spotlight.png" id="9_cctv"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(960, 32)
@@ -11,20 +18,116 @@ size = Vector2(16, 270)
 
 [node name="Tier2Courtyard" type="Node2D"]
 
-[node name="Background" type="ColorRect" parent="."]
-offset_right = 960.0
-offset_bottom = 270.0
-color = Color(0.16, 0.1, 0.11, 1)
+[node name="SkyParallax" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(480, 0)
+repeat_times = 2
+
+[node name="SkySprite" type="Sprite2D" parent="SkyParallax"]
+texture_filter = 1
+position = Vector2(0, -32)
+texture = ExtResource("3_sky")
+centered = false
+
+[node name="AcademyParallax" type="Parallax2D" parent="."]
+z_index = -20
+scroll_scale = Vector2(0.42, 1)
+repeat_size = Vector2(645, 0)
+repeat_times = 2
+
+[node name="AcademySprite" type="Sprite2D" parent="AcademyParallax"]
+texture_filter = 1
+position = Vector2(-2, 96)
+scale = Vector2(1, 1.3426)
+texture = ExtResource("4_academy")
+centered = false
+
+[node name="StageProps" type="Node2D" parent="."]
+z_index = -10
+
+[node name="IronGate1" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(384, 165)
+texture = ExtResource("6_gate")
+centered = false
+
+[node name="IronGate2" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(864, 165)
+texture = ExtResource("6_gate")
+centered = false
+
+[node name="CautionPillar1" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(29, 186)
+scale = Vector2(0.8333, 0.803)
+texture = ExtResource("7_pillar")
+centered = false
+
+[node name="CautionPillar2" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(360, 186)
+scale = Vector2(0.8333, 0.803)
+texture = ExtResource("7_pillar")
+centered = false
+
+[node name="CautionPillar3" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(509, 186)
+scale = Vector2(0.8333, 0.803)
+texture = ExtResource("7_pillar")
+centered = false
+
+[node name="CautionPillar4" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(840, 186)
+scale = Vector2(0.8333, 0.803)
+texture = ExtResource("7_pillar")
+centered = false
+
+[node name="CctvSpotlight1" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(368, 156)
+scale = Vector2(0.5128, 0.5185)
+texture = ExtResource("9_cctv")
+centered = false
+
+[node name="CctvSpotlight2" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(848, 156)
+scale = Vector2(0.5128, 0.5185)
+texture = ExtResource("9_cctv")
+centered = false
+
+[node name="BrokenBench1" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+z_index = 2
+position = Vector2(13, 230)
+scale = Vector2(0.6711, 0.6522)
+texture = ExtResource("8_bench")
+centered = false
+
+[node name="BrokenBench2" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+z_index = 2
+position = Vector2(493, 230)
+scale = Vector2(0.6711, 0.6522)
+texture = ExtResource("8_bench")
+centered = false
 
 [node name="Floor" type="StaticBody2D" parent="."]
 position = Vector2(480, 254)
 
-[node name="Visual" type="ColorRect" parent="Floor"]
+[node name="Visual" type="TextureRect" parent="Floor"]
+texture_filter = 1
+texture_repeat = 2
 offset_left = -480.0
 offset_top = -16.0
 offset_right = 480.0
 offset_bottom = 16.0
-color = Color(0.26, 0.18, 0.19, 1)
+texture = ExtResource("5_floor")
+stretch_mode = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
 shape = SubResource("RectangleShape2D_floor")
