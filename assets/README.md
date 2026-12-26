@@ -7,9 +7,11 @@
 
 ## Folder Layout
 - `assets/sprites/player/` — Implemented (`idle.png`, `run.png`, `jump.png`, `attack_light.png`, `attack_heavy.png`, `block.png`, `hurt_downed.png`)
+- `assets/sprites/npcs/` — Prologue character 2-frame idle strips (`48 x 48` per frame, `96 x 48` horizontal): `homeroom_teacher.png`, `samuel.png`, `hailey.png`, `rachel.png`, `aby.png`
+- `assets/sprites/environment/` — Scene backgrounds & props (`classroom/`, `lava_courtyard/`, `home/`, `dream/`)
 - `assets/sprites/enemies/<opponent_id>/` — Upcoming enemy sheets using the same `48 x 48` horizontal-strip format (`idle.png`, `run.png`, `attack_light.png`, `attack_heavy.png`, `block.png`, `hurt_downed.png`):
   - `tier1_classmate/`
   - `rogue_student/`
   - `class_monitor/`
   - `second_sister/` (Tier 7)
-- `assets/audio/` — Custom SFX / BGM if replacing procedural `SfxManager`
+- `assets/audio/` — Combat BGM/SFX (`fight_bgm.mp3`, `kill_sound.mp3`, `opponent_bark.mp3`, `opponent_damage.mp3`) and Prologue calm music (`prologue_calm.wav`)
