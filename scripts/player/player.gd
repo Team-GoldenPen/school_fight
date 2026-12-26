@@ -12,6 +12,7 @@ const ANIM_SPECS := {
 	"idle": {"tex": preload("res://assets/sprites/player/idle.png"), "frames": 4, "fps": 7.0, "loop": true, "start": 0},
 	"run": {"tex": preload("res://assets/sprites/player/run.png"), "frames": 4, "fps": 11.0, "loop": true, "start": 0},
 	"dash": {"tex": preload("res://assets/sprites/player/dash.png"), "frames": 4, "fps": 24.0, "loop": false, "start": 0},
+	"air_dash": {"tex": preload("res://assets/sprites/player/air_dash.png"), "frames": 4, "fps": 24.0, "loop": false, "start": 0},
 	"jump": {"tex": preload("res://assets/sprites/player/jump.png"), "frames": 2, "fps": 0.0, "loop": false, "start": 0},
 	"attack_light": {"tex": preload("res://assets/sprites/player/attack_light.png"), "frames": 3, "fps": 15.0, "loop": false, "start": 0},
 	"attack_heavy": {"tex": preload("res://assets/sprites/player/attack_heavy.png"), "frames": 4, "fps": 12.0, "loop": false, "start": 0},
@@ -44,6 +45,7 @@ var facing: int = 1
 var is_blocking: bool = false
 var block_elapsed: float = 0.0
 var is_dashing: bool = false
+var _dash_is_air: bool = false
 var is_invulnerable: bool = false
 var is_attacking: bool = false
 var is_dead: bool = false
@@ -232,6 +234,7 @@ func _handle_dash() -> void:
 	is_attacking = false
 	attack_cooldown = 0.0
 	is_dashing = true
+	_dash_is_air = not is_on_floor()
 	is_invulnerable = true
 	dash_timer = 0.16
 	dash_cooldown = dash_cooldown_time
@@ -484,8 +487,9 @@ func _update_animation() -> void:
 			visual.play("block")
 		return
 	if is_dashing:
-		if visual.animation != "dash":
-			visual.play("dash")
+		var dash_anim := "air_dash" if _dash_is_air else "dash"
+		if visual.animation != dash_anim:
+			visual.play(dash_anim)
 		return
 	if not is_on_floor():
 		if visual.animation != "jump":
