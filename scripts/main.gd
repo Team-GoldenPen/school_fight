@@ -35,6 +35,7 @@ var _current_stage: Stage = Stage.PROLOGUE_FLASHBACK
 var _prologue_data: Dictionary = {}
 var _tutorial_finished: bool = false
 var _lava_resetting: bool = false
+var _transitioning: bool = false
 var current_level: Node2D = null
 var player: Player = null
 var opponents: Array[OpponentBase] = []
@@ -95,17 +96,59 @@ func _attach_player(level: Node2D) -> Player:
 	hud.update_player_hp(p.current_hp, p.max_hp)
 	hud.update_player_stamina(p.current_stamina, p.max_stamina)
 	hud.update_combo(0)
+	_clamp_camera_to_level(p, level)
 	return p
+
+
+func _clamp_camera_to_level(p: Player, level: Node2D) -> void:
+	var cam := p.get_node_or_null("Camera2D") as Camera2D
+	var right_wall := level.get_node_or_null("RightWall") as Node2D
+	if cam and right_wall:
+		cam.limit_left = 0
+		cam.limit_right = maxi(480, int(right_wall.position.x) - 8)
 
 
 func _start_prologue_flashback() -> void:
 	_clear_level()
 	_current_stage = Stage.PROLOGUE_FLASHBACK
+	SfxManager.start_calm_bgm()
 	hud.set_hud_bars_visible(false)
 	hud.set_mercy_available(false)
 	hud.update_tier_label_text("")
 	hud.set_status_text("")
 	hud.start_cutscene("flashback_intro", _get_dialogue_seq("flashback_intro"))
+
+
+func _transition_to_prologue_stage(stage: Stage, skip_fade_out: bool = false) -> void:
+	if _transitioning:
+		return
+	_transitioning = true
+	if not skip_fade_out:
+		await hud.fade_to_black(0.24)
+	_load_prologue_stage(stage)
+	await hud.fade_from_black(0.28)
+	_transitioning = false
+
+
+func _transition_to_arc1_title() -> void:
+	if _transitioning:
+		return
+	_transitioning = true
+	await hud.fade_to_black(0.3)
+	_start_arc1_title()
+	await hud.fade_from_black(0.25)
+	_transitioning = false
+
+
+func _transition_to_tier(tier: int, skip_fade_out: bool = false) -> void:
+	if _transitioning:
+		return
+	_transitioning = true
+	if not skip_fade_out:
+		await hud.fade_to_black(0.26)
+	_load_tier(tier)
+	await hud.fade_from_black(0.28)
+	_transitioning = false
 
 
 func _load_prologue_stage(stage: Stage) -> void:
@@ -123,6 +166,7 @@ func _load_prologue_stage(stage: Stage) -> void:
 
 	match stage:
 		Stage.PROLOGUE_CLASSROOM:
+			SfxManager.stop_calm_bgm(true)
 			hud.update_tier_label_text("Prologue — Classroom")
 			hud.set_hud_bars_visible(true)
 			hud.set_opponent_visible(false)
@@ -132,18 +176,16 @@ func _load_prologue_stage(stage: Stage) -> void:
 					var teacher := node as OpponentBase
 					teacher.set_target(player)
 					opponents.append(teacher)
-					var vis := teacher.get_node_or_null("Visual") as ColorRect
-					if vis:
-						vis.color = Color(0.32, 0.52, 0.72)
 					teacher.hp_changed.connect(_on_opponent_hp_changed.bind(teacher))
 					teacher.opponent_downed.connect(_on_opponent_downed.bind(teacher))
 					hud.set_opponent_info(teacher.display_name, teacher.current_hp, teacher.max_hp)
 			hud.start_dialogue("classroom_wakeup", _get_dialogue_seq("classroom_wakeup"))
 
 		Stage.PROLOGUE_LAVA:
+			SfxManager.start_calm_bgm()
 			hud.update_tier_label_text("Prologue — After School")
 			hud.set_hud_bars_visible(false)
-			hud.set_status_text("A/D: Move | W/Space: Jump | Avoid the red blocks!")
+			hud.set_status_text("A/D: Move | W/Space: Jump | Avoid the red lava tiles!")
 			for node in current_level.get_children():
 				if node.is_in_group("lava_hazard") and node is Area2D:
 					(node as Area2D).body_entered.connect(_on_lava_hazard_entered)
@@ -153,12 +195,14 @@ func _load_prologue_stage(stage: Stage) -> void:
 			hud.start_dialogue("samuel_intro", _get_dialogue_seq("samuel_intro"))
 
 		Stage.PROLOGUE_HOME:
+			SfxManager.start_calm_bgm()
 			hud.update_tier_label_text("Prologue — Evan's House")
 			hud.set_hud_bars_visible(false)
 			hud.set_status_text("Enter / Click: Advance")
 			hud.start_dialogue("home_hailey", _get_dialogue_seq("home_hailey"))
 
 		Stage.PROLOGUE_DREAM:
+			SfxManager.start_calm_bgm()
 			hud.update_tier_label_text("Prologue — Dream")
 			hud.set_hud_bars_visible(false)
 			hud.set_status_text("Enter / Click: Advance")
@@ -168,6 +212,7 @@ func _load_prologue_stage(stage: Stage) -> void:
 func _start_arc1_title() -> void:
 	_clear_level()
 	_current_stage = Stage.ARC1_TITLE
+	SfxManager.start_calm_bgm()
 	hud.set_hud_bars_visible(false)
 	hud.set_mercy_available(false)
 	hud.update_tier_label_text("")
@@ -179,6 +224,8 @@ func _on_lava_hazard_entered(body: Node2D) -> void:
 	if _current_stage != Stage.PROLOGUE_LAVA or _lava_resetting or not (body is Player):
 		return
 	_lava_resetting = true
+	SfxManager.play_lava_fail()
+	hud.flash_hazard()
 	player.can_move = false
 	player.velocity = Vector2.ZERO
 	player.global_position = Vector2(88.0, 238.0)
@@ -189,6 +236,7 @@ func _on_lava_goal_entered(body: Node2D, goal: Area2D) -> void:
 	if _current_stage != Stage.PROLOGUE_LAVA or not (body is Player):
 		return
 	goal.set_deferred("monitoring", false)
+	SfxManager.play_goal_chime()
 	player.can_move = false
 	player.velocity = Vector2.ZERO
 	hud.start_dialogue("samuel_outro", _get_dialogue_seq("samuel_outro"))
@@ -215,6 +263,7 @@ func _finish_classroom_tutorial() -> void:
 
 func _load_tier(tier: int) -> void:
 	_clear_level()
+	SfxManager.stop_calm_bgm(true)
 	_current_stage = Stage.COMBAT_TIER
 
 	GameState.set_tier(tier)
@@ -291,7 +340,7 @@ func _play_tier_intro(tier: int) -> void:
 func _on_dialogue_finished(sequence_id: String) -> void:
 	match sequence_id:
 		"flashback_intro":
-			_load_prologue_stage(Stage.PROLOGUE_CLASSROOM)
+			_transition_to_prologue_stage(Stage.PROLOGUE_CLASSROOM, true)
 		"classroom_wakeup":
 			_fight_started = true
 			hud.set_opponent_visible(true)
@@ -301,27 +350,23 @@ func _on_dialogue_finished(sequence_id: String) -> void:
 				if is_instance_valid(opp):
 					opp.start_combat()
 		"teacher_post_tutorial":
-			_load_prologue_stage(Stage.PROLOGUE_LAVA)
+			_transition_to_prologue_stage(Stage.PROLOGUE_LAVA)
 		"samuel_intro":
 			player.can_move = true
 		"samuel_lava_fail":
 			_lava_resetting = false
 			player.can_move = true
 		"samuel_outro":
-			_load_prologue_stage(Stage.PROLOGUE_HOME)
+			_transition_to_prologue_stage(Stage.PROLOGUE_HOME)
 		"home_hailey":
-			if current_level:
-				var hailey := current_level.get_node_or_null("HaileySprite") as CanvasItem
-				if hailey:
-					hailey.visible = false
-			hud.start_dialogue("home_rachel", _get_dialogue_seq("home_rachel"))
+			_animate_hailey_exit_then_rachel()
 		"home_rachel":
-			_load_prologue_stage(Stage.PROLOGUE_DREAM)
+			_transition_to_prologue_stage(Stage.PROLOGUE_DREAM)
 		"dream_aby":
-			_start_arc1_title()
+			_transition_to_arc1_title()
 		"arc1_title":
 			GameState.prologue_completed = true
-			_load_tier(1)
+			_transition_to_tier(1, true)
 		"interact":
 			if player:
 				player.can_move = true
@@ -333,6 +378,23 @@ func _on_dialogue_finished(sequence_id: String) -> void:
 				for opp in opponents:
 					if is_instance_valid(opp):
 						opp.start_combat()
+
+
+func _animate_hailey_exit_then_rachel() -> void:
+	var hailey := current_level.get_node_or_null("HaileySprite") as Sprite2D if current_level else null
+	var rachel := current_level.get_node_or_null("RachelSprite") as Sprite2D if current_level else null
+	if hailey:
+		hailey.flip_h = false
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(hailey, "position:x", hailey.position.x + 140.0, 0.6)
+		tw.tween_property(hailey, "modulate:a", 0.0, 0.55)
+		if rachel:
+			tw.tween_property(rachel, "position:x", rachel.position.x - 42.0, 0.55)
+		await tw.finished
+		if is_instance_valid(hailey):
+			hailey.visible = false
+	hud.start_dialogue("home_rachel", _get_dialogue_seq("home_rachel"))
 
 
 func _on_interactable_triggered(speaker: String, lines: Array[String]) -> void:
