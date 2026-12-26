@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/classmate_npc.tscn" id="2_npc"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/door.png" id="5_door"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/window.png" id="6_window"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/classroom/wardrobe.png" id="7_locker"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/homeroom_teacher.png" id="8_teacher"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(560, 32)
@@ -45,27 +46,38 @@ scale = Vector2(0.52, 0.52)
 texture = ExtResource("6_window")
 
 [node name="Locker1" type="Sprite2D" parent="."]
-position = Vector2(390, 214)
+position = Vector2(416, 214)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("7_locker")
 
 [node name="Locker2" type="Sprite2D" parent="."]
-position = Vector2(408, 214)
+position = Vector2(434, 214)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("7_locker")
 
 [node name="Chalkboard" type="ColorRect" parent="."]
 offset_left = 152.0
-offset_top = 152.0
+offset_top = 148.0
 offset_right = 336.0
-offset_bottom = 202.0
+offset_bottom = 200.0
 color = Color(0.16, 0.28, 0.22, 1)
+
+[node name="ChalkNotes" type="Label" parent="Chalkboard"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 176.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.86, 0.92, 0.86, 0.75)
+theme_override_font_sizes/font_size = 7
+text = "BASICS REVISION
+J / K : Strike    L : Parry
+Foundation First!"
 
 [node name="ChalkboardFrame" type="ColorRect" parent="."]
 offset_left = 152.0
-offset_top = 200.0
+offset_top = 198.0
 offset_right = 336.0
-offset_bottom = 204.0
+offset_bottom = 202.0
 color = Color(0.55, 0.36, 0.2, 1)
 
 [node name="Floor" type="StaticBody2D" parent="."]
@@ -109,3 +121,4 @@ ai_skill = 0.4
 bark_half_hp = "Good! Keep your foundation strong."
 bark_low_hp = "Well done—let's pause there."
 bark_parried = "Nice parry!"
+sprite_sheet = ExtResource("8_teacher")
