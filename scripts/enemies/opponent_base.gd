@@ -19,6 +19,7 @@ enum AttackType { LIGHT, HEAVY, LUNGE, GUARD_BREAK }
 @export var bark_half_hp: String = "Wait... you're actually strong?!"
 @export var bark_low_hp: String = "Ugh... I can't keep up..."
 @export var bark_parried: String = "How did you read that?!"
+@export var sprite_sheet: Texture2D = null
 
 var current_hp: int
 var state: State = State.IDLE
@@ -38,6 +39,8 @@ var _last_mercy_available: bool = false
 var _bark_label: Label = null
 var _bark_tween: Tween = null
 var _telegraph_label: Label = null
+var _sprite: Sprite2D = null
+var _sprite_anim_time: float = 0.0
 var _pattern_history: Array[String] = []
 var _player_block_hold: float = 0.0
 var _dominant_pattern: String = ""
@@ -67,6 +70,14 @@ func _ready() -> void:
 	var found := get_tree().get_first_node_in_group("player")
 	if found:
 		set_target(found)
+	if sprite_sheet != null:
+		visual.visible = false
+		_sprite = Sprite2D.new()
+		_sprite.texture = sprite_sheet
+		_sprite.hframes = 2
+		_sprite.position = Vector2(0.0, -24.0)
+		_sprite.flip_h = true
+		add_child(_sprite)
 
 
 func set_target(node: Node2D) -> void:
@@ -176,6 +187,7 @@ func _physics_process(delta: float) -> void:
 	if not is_active and state != State.DOWNED and state != State.RESOLVED:
 		velocity.x = 0.0
 		move_and_slide()
+		_update_sprite_visual(delta)
 		return
 
 	if not is_instance_valid(target):
@@ -219,6 +231,32 @@ func _physics_process(delta: float) -> void:
 			velocity.x = 0.0
 
 	move_and_slide()
+	_update_sprite_visual(delta)
+
+
+func _update_sprite_visual(delta: float) -> void:
+	if _sprite == null:
+		return
+	var step := 0.2 if absf(velocity.x) > 10.0 else 0.45
+	_sprite_anim_time += delta
+	if _sprite_anim_time >= step:
+		_sprite_anim_time -= step
+		_sprite.frame = (_sprite.frame + 1) % _sprite.hframes
+	if is_instance_valid(target):
+		_sprite.flip_h = target.global_position.x < global_position.x
+	match state:
+		State.HURT:
+			_sprite.modulate = Color(1.5, 1.5, 1.5, 1.0)
+		State.BLOCK:
+			_sprite.modulate = Color(0.65, 0.85, 1.3, 1.0)
+		State.STAGGERED:
+			_sprite.modulate = Color(0.6, 1.0, 1.25, 1.0)
+		State.WINDUP:
+			_sprite.modulate = Color(1.25, 0.88, 0.65, 1.0)
+		State.DOWNED:
+			_sprite.modulate = Color(0.7, 0.7, 0.75, 1.0)
+		_:
+			_sprite.modulate = Color.WHITE
 
 
 func _process_chase(delta: float) -> void:
