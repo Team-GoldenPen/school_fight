@@ -11,6 +11,7 @@ const FRAME_SIZE := Vector2i(48, 48)
 const ANIM_SPECS := {
 	"idle": {"tex": preload("res://assets/sprites/player/idle.png"), "frames": 4, "fps": 7.0, "loop": true, "start": 0},
 	"run": {"tex": preload("res://assets/sprites/player/run.png"), "frames": 4, "fps": 11.0, "loop": true, "start": 0},
+	"dash": {"tex": preload("res://assets/sprites/player/dash.png"), "frames": 4, "fps": 24.0, "loop": false, "start": 0},
 	"jump": {"tex": preload("res://assets/sprites/player/jump.png"), "frames": 2, "fps": 0.0, "loop": false, "start": 0},
 	"attack_light": {"tex": preload("res://assets/sprites/player/attack_light.png"), "frames": 3, "fps": 15.0, "loop": false, "start": 0},
 	"attack_heavy": {"tex": preload("res://assets/sprites/player/attack_heavy.png"), "frames": 4, "fps": 12.0, "loop": false, "start": 0},
@@ -344,7 +345,7 @@ func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback:
 			return
 		active_elapsed += get_physics_process_delta_time()
 		for body in hitbox.get_overlapping_bodies():
-			if body is OpponentBase and not hit_bodies.has(body) and body.has_method("take_damage"):
+			if body is OpponentBase and body.state != OpponentBase.State.RESOLVED and not hit_bodies.has(body) and body.has_method("take_damage"):
 				hit_bodies.append(body)
 				body.take_damage(final_damage, knockback)
 				any_hit = true
@@ -458,9 +459,7 @@ func _flash_hurt() -> void:
 
 
 func _update_visual_color() -> void:
-	if is_dashing:
-		visual.modulate = Color(0.65, 1.0, 1.0, 0.8)
-	elif is_blocking:
+	if is_blocking:
 		visual.modulate = Color(0.8, 0.9, 1.0)
 	else:
 		visual.modulate = Color.WHITE
@@ -484,12 +483,16 @@ func _update_animation() -> void:
 		if visual.animation != "block":
 			visual.play("block")
 		return
+	if is_dashing:
+		if visual.animation != "dash":
+			visual.play("dash")
+		return
 	if not is_on_floor():
 		if visual.animation != "jump":
 			visual.play("jump")
 		visual.frame = 0 if velocity.y < 0.0 else 1
 		return
-	if is_dashing or absf(velocity.x) > 8.0:
+	if absf(velocity.x) > 8.0:
 		if visual.animation != "run":
 			visual.play("run")
 	else:
