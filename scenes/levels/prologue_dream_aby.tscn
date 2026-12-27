@@ -1,9 +1,16 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/dream/bus_dream_bg.png" id="2_bg"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/aby.png" id="3_aby"]
-[ext_resource type="Script" path="res://scripts/world/npc_visual.gd" id="4_npc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/sky_sun.png" id="2_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/clouds.png" id="3_clouds"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/hills_trees.png" id="4_hills"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/floor.png" id="5_floor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/school_bus.png" id="6_bus"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/bus_sign.png" id="7_sign"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/bush_a.png" id="8_bush_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/bush_b.png" id="9_bush_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/aby.png" id="10_aby"]
+[ext_resource type="Script" path="res://scripts/world/npc_visual.gd" id="11_npc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(480, 32)
@@ -13,13 +20,83 @@ size = Vector2(16, 270)
 
 [node name="PrologueDreamAby" type="Node2D"]
 
-[node name="DreamBackground" type="TextureRect" parent="."]
-offset_right = 480.0
-offset_bottom = 270.0
-texture = ExtResource("2_bg")
+[node name="SkyParallax" type="Parallax2D" parent="."]
+z_index = -40
+scroll_scale = Vector2(0.1, 1)
+
+[node name="SkySprite" type="Sprite2D" parent="SkyParallax"]
+texture_filter = 1
+position = Vector2(0, -13)
+scale = Vector2(1, 0.9407)
+texture = ExtResource("2_sky")
+centered = false
+
+[node name="CloudsParallax" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0.25, 1)
+repeat_size = Vector2(604, 0)
+repeat_times = 2
+
+[node name="CloudsSprite" type="Sprite2D" parent="CloudsParallax"]
+texture_filter = 1
+position = Vector2(-97, 75)
+scale = Vector2(0.9364, 1.1833)
+texture = ExtResource("3_clouds")
+centered = false
+
+[node name="HillsParallax" type="Parallax2D" parent="."]
+z_index = -20
+scroll_scale = Vector2(0.45, 1)
+repeat_size = Vector2(645, 0)
+repeat_times = 2
+
+[node name="HillsSprite" type="Sprite2D" parent="HillsParallax"]
+texture_filter = 1
+position = Vector2(-2, 129)
+scale = Vector2(1, 1.9821)
+texture = ExtResource("4_hills")
+centered = false
+
+[node name="StageProps" type="Node2D" parent="."]
+z_index = -10
+
+[node name="BushA" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(51, 220)
+texture = ExtResource("8_bush_a")
+centered = false
+
+[node name="BushB" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(330, 226)
+texture = ExtResource("9_bush_b")
+centered = false
+
+[node name="SchoolBus" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(88, 177)
+texture = ExtResource("6_bus")
+centered = false
+
+[node name="BusSign" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(232, 198)
+scale = Vector2(0.7143, 0.75)
+texture = ExtResource("7_sign")
+centered = false
 
 [node name="Floor" type="StaticBody2D" parent="."]
 position = Vector2(240, 254)
+
+[node name="Visual" type="TextureRect" parent="Floor"]
+texture_filter = 1
+texture_repeat = 2
+offset_left = -240.0
+offset_top = -18.0
+offset_right = 240.0
+offset_bottom = 16.0
+texture = ExtResource("5_floor")
+stretch_mode = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
 shape = SubResource("RectangleShape2D_floor")
@@ -38,10 +115,10 @@ shape = SubResource("RectangleShape2D_wall")
 
 [node name="AbySprite" type="Sprite2D" parent="."]
 position = Vector2(354, 214)
-texture = ExtResource("3_aby")
+texture = ExtResource("10_aby")
 flip_h = true
 hframes = 2
-script = ExtResource("4_npc")
+script = ExtResource("11_npc")
 
 [node name="AbyLabel" type="Label" parent="AbySprite"]
 offset_left = -28.0

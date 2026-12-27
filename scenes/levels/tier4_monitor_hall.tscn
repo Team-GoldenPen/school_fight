@@ -1,8 +1,15 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/rogue_student.tscn" id="2_rep"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/class_monitor.tscn" id="3_monitor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/night_sky.png" id="4_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/window_wall_v1.png" id="5_wall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/floor.png" id="6_floor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/banner_a.png" id="7_banner_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/banner_b.png" id="8_banner_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/banner_c.png" id="9_banner_c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/trophy_cabinet.png" id="10_trophy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(960, 32)
@@ -12,20 +19,171 @@ size = Vector2(16, 270)
 
 [node name="Tier4MonitorHall" type="Node2D"]
 
-[node name="Background" type="ColorRect" parent="."]
-offset_right = 960.0
-offset_bottom = 270.0
-color = Color(0.11, 0.09, 0.17, 1)
+[node name="SkyParallax" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0.15, 1)
+repeat_size = Vector2(480, 0)
+repeat_times = 2
+
+[node name="SkySprite" type="Sprite2D" parent="SkyParallax"]
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(1, 0.8889)
+texture = ExtResource("4_sky")
+centered = false
+
+[node name="HallWallParallax" type="Parallax2D" parent="."]
+z_index = -20
+scroll_scale = Vector2(0.75, 1)
+repeat_size = Vector2(516, 0)
+repeat_times = 3
+
+[node name="WindowWallSprite" type="Sprite2D" parent="HallWallParallax"]
+texture_filter = 1
+position = Vector2(-2, 66)
+scale = Vector2(1.075, 0.6259)
+texture = ExtResource("5_wall")
+centered = false
+
+[node name="StageProps" type="Node2D" parent="."]
+z_index = -10
+
+[node name="BannerC_0" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(-14, 138)
+scale = Vector2(0.6765, 0.6897)
+texture = ExtResource("9_banner_c")
+centered = false
+
+[node name="BannerB_1" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(45, 138)
+scale = Vector2(0.7059, 0.7069)
+texture = ExtResource("8_banner_b")
+centered = false
+
+[node name="BannerA_2" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(106, 138)
+scale = Vector2(0.7059, 0.7069)
+texture = ExtResource("7_banner_a")
+centered = false
+
+[node name="BannerC_3" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(167, 138)
+scale = Vector2(0.6765, 0.6897)
+texture = ExtResource("9_banner_c")
+centered = false
+
+[node name="BannerB_4" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(225, 139)
+scale = Vector2(0.7059, 0.7069)
+texture = ExtResource("8_banner_b")
+centered = false
+
+[node name="BannerA_5" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(287, 139)
+scale = Vector2(0.7059, 0.7069)
+texture = ExtResource("7_banner_a")
+centered = false
+
+[node name="BannerC_6" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(348, 140)
+scale = Vector2(0.6765, 0.6897)
+texture = ExtResource("9_banner_c")
+centered = false
+
+[node name="BannerB_7" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(407, 136)
+scale = Vector2(0.7059, 0.7069)
+texture = ExtResource("8_banner_b")
+centered = false
+
+[node name="BannerC_8" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(468, 137)
+scale = Vector2(0.6765, 0.6897)
+texture = ExtResource("9_banner_c")
+centered = false
+
+[node name="BannerB_9" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(525, 138)
+scale = Vector2(0.7059, 0.7069)
+texture = ExtResource("8_banner_b")
+centered = false
+
+[node name="BannerA_10" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(586, 138)
+scale = Vector2(0.7059, 0.7069)
+texture = ExtResource("7_banner_a")
+centered = false
+
+[node name="BannerC_11" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(647, 138)
+scale = Vector2(0.6765, 0.6897)
+texture = ExtResource("9_banner_c")
+centered = false
+
+[node name="BannerB_12" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(705, 139)
+scale = Vector2(0.7059, 0.7069)
+texture = ExtResource("8_banner_b")
+centered = false
+
+[node name="BannerA_13" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(767, 139)
+scale = Vector2(0.7059, 0.7069)
+texture = ExtResource("7_banner_a")
+centered = false
+
+[node name="BannerC_14" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(828, 140)
+scale = Vector2(0.6765, 0.6897)
+texture = ExtResource("9_banner_c")
+centered = false
+
+[node name="BannerB_15" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(887, 136)
+scale = Vector2(0.7059, 0.7069)
+texture = ExtResource("8_banner_b")
+centered = false
+
+[node name="TrophyCabinet1" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(253, 162)
+texture = ExtResource("10_trophy")
+centered = false
+
+[node name="TrophyCabinet2" type="Sprite2D" parent="StageProps"]
+texture_filter = 1
+position = Vector2(733, 162)
+texture = ExtResource("10_trophy")
+centered = false
 
 [node name="Floor" type="StaticBody2D" parent="."]
 position = Vector2(480, 254)
 
-[node name="Visual" type="ColorRect" parent="Floor"]
+[node name="Visual" type="TextureRect" parent="Floor"]
+texture_filter = 1
+texture_repeat = 2
 offset_left = -480.0
 offset_top = -16.0
 offset_right = 480.0
 offset_bottom = 16.0
-color = Color(0.22, 0.2, 0.32, 1)
+texture = ExtResource("6_floor")
+stretch_mode = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
 shape = SubResource("RectangleShape2D_floor")
