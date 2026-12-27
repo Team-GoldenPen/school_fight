@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_home/wall_bg.png" id="2_wall"]
@@ -7,8 +7,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_home/portrait.png" id="5_portrait"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_home/clock.png" id="6_clock"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_home/plant.png" id="7_plant"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/hailey/silhouette.png" id="8_hailey"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/rachel/silhouette.png" id="9_rachel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/hailey.png" id="8_hailey"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/rachel.png" id="9_rachel"]
+[ext_resource type="Script" path="res://scripts/world/npc_visual.gd" id="10_npc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(520, 32)
@@ -94,32 +95,42 @@ position = Vector2(528, 135)
 shape = SubResource("RectangleShape2D_wall")
 
 [node name="HaileySprite" type="Sprite2D" parent="."]
-texture_filter = 1
-position = Vector2(301, 214)
+position = Vector2(296, 214)
 texture = ExtResource("8_hailey")
+flip_h = true
+hframes = 2
+script = ExtResource("10_npc")
 
 [node name="HaileyLabel" type="Label" parent="HaileySprite"]
-offset_left = -24.0
+offset_left = -28.0
 offset_top = -34.0
-offset_right = 24.0
+offset_right = 28.0
 offset_bottom = -22.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 8
 text = "Hailey"
 horizontal_alignment = 1
 
 [node name="RachelSprite" type="Sprite2D" parent="."]
-texture_filter = 1
-position = Vector2(377, 214)
+position = Vector2(368, 214)
 texture = ExtResource("9_rachel")
+flip_h = true
+hframes = 2
+script = ExtResource("10_npc")
 
 [node name="RachelLabel" type="Label" parent="RachelSprite"]
-offset_left = -24.0
+offset_left = -28.0
 offset_top = -34.0
-offset_right = 24.0
+offset_right = 28.0
 offset_bottom = -22.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 8
 text = "Rachel"
 horizontal_alignment = 1
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(110, 238)
+position = Vector2(118, 238)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/sky_sun.png" id="2_sky"]
@@ -9,7 +9,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/bus_sign.png" id="7_sign"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/bush_a.png" id="8_bush_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/prologue_dream/bush_b.png" id="9_bush_b"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/aby/silhouette.png" id="10_aby"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/aby.png" id="10_aby"]
+[ext_resource type="Script" path="res://scripts/world/npc_visual.gd" id="11_npc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(480, 32)
@@ -113,18 +114,23 @@ position = Vector2(488, 135)
 shape = SubResource("RectangleShape2D_wall")
 
 [node name="AbySprite" type="Sprite2D" parent="."]
-texture_filter = 1
 position = Vector2(354, 214)
 texture = ExtResource("10_aby")
+flip_h = true
+hframes = 2
+script = ExtResource("11_npc")
 
 [node name="AbyLabel" type="Label" parent="AbySprite"]
-offset_left = -24.0
+offset_left = -28.0
 offset_top = -34.0
-offset_right = 24.0
+offset_right = 28.0
 offset_bottom = -22.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 8
 text = "Aby"
 horizontal_alignment = 1
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(180, 238)
+position = Vector2(188, 238)

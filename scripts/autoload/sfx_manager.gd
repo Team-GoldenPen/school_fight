@@ -4,24 +4,35 @@ const SAMPLE_RATE := 22050.0
 
 var _kill_sfx: AudioStream = null
 var _fight_bgm: AudioStream = null
+var _calm_bgm: AudioStream = null
 var _opp_damage_sfx: AudioStream = null
 var _opp_bark_sfx: AudioStream = null
 var _bgm_player: AudioStreamPlayer = null
+var _calm_player: AudioStreamPlayer = null
 var _bark_player: AudioStreamPlayer = null
 var _opp_dmg_player: AudioStreamPlayer = null
 var _bgm_active: bool = false
+var _calm_active: bool = false
+var _calm_tween: Tween = null
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_kill_sfx = load("res://assets/audio/kill_sound.mp3")
 	_fight_bgm = load("res://assets/audio/fight_bgm.mp3")
+	if ResourceLoader.exists("res://assets/audio/prologue_calm.wav"):
+		_calm_bgm = load("res://assets/audio/prologue_calm.wav")
 	_opp_damage_sfx = load("res://assets/audio/opponent_damage.mp3")
 	_opp_bark_sfx = load("res://assets/audio/opponent_bark.mp3")
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.volume_db = -8.0
 	_bgm_player.finished.connect(_on_bgm_finished)
 	add_child(_bgm_player)
+
+	_calm_player = AudioStreamPlayer.new()
+	_calm_player.volume_db = -12.0
+	_calm_player.finished.connect(_on_calm_finished)
+	add_child(_calm_player)
 
 	_bark_player = AudioStreamPlayer.new()
 	_bark_player.volume_db = -2.0
@@ -49,6 +60,50 @@ func stop_fight_bgm() -> void:
 func _on_bgm_finished() -> void:
 	if _bgm_active:
 		_bgm_player.play()
+
+
+func start_calm_bgm() -> void:
+	if _calm_bgm == null:
+		return
+	if _calm_active and _calm_player.playing:
+		return
+	stop_fight_bgm()
+	_calm_active = true
+	if _calm_tween:
+		_calm_tween.kill()
+	_calm_player.stream = _calm_bgm
+	_calm_player.volume_db = -28.0
+	_calm_player.play()
+	_calm_tween = create_tween()
+	_calm_tween.tween_property(_calm_player, "volume_db", -10.0, 0.9)
+
+
+func stop_calm_bgm(fade: bool = true) -> void:
+	_calm_active = false
+	if _calm_tween:
+		_calm_tween.kill()
+		_calm_tween = null
+	if not _calm_player or not _calm_player.playing:
+		return
+	if fade:
+		_calm_tween = create_tween()
+		_calm_tween.tween_property(_calm_player, "volume_db", -36.0, 0.45)
+		_calm_tween.tween_callback(_calm_player.stop)
+	else:
+		_calm_player.stop()
+
+
+func _on_calm_finished() -> void:
+	if _calm_active:
+		_calm_player.play()
+
+
+func play_lava_fail() -> void:
+	_play_tone(240.0, 95.0, 0.22, 0.22, true)
+
+
+func play_goal_chime() -> void:
+	_play_tone(587.3, 880.0, 0.24, 0.18, false)
 
 
 func play_opponent_damage() -> void:

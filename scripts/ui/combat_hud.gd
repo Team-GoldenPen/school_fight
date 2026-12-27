@@ -35,11 +35,13 @@ enum EndAction { NONE, NEXT_TIER, REPLAY }
 @onready var cutscene_overlay: ColorRect = $CutsceneOverlay
 @onready var cutscene_label: Label = $CutsceneOverlay/CutsceneLabel
 @onready var cutscene_hint: Label = $CutsceneOverlay/CutsceneHint
+@onready var fade_overlay: ColorRect = $FadeOverlay
 
 var _dialogue_queue: Array[Dictionary] = []
 var _current_sequence_id: String = ""
 var _end_action: EndAction = EndAction.NONE
 var _typing_tween: Tween = null
+var _fade_tween: Tween = null
 var _is_typing: bool = false
 var _is_cutscene: bool = false
 var _awaiting_choice: bool = false
@@ -50,6 +52,7 @@ func _ready() -> void:
 	choice_panel.visible = false
 	dialogue_panel.visible = false
 	cutscene_overlay.visible = false
+	fade_overlay.visible = false
 	choices_box.visible = false
 	mercy_prompt.visible = false
 	status_label.text = "A/D: Move | W/Space: Jump | Shift: Dash | J/K/U: Attack | L: Parry | E: Interact | M: Mercy"
@@ -345,3 +348,32 @@ func _trigger_memory_vignette() -> void:
 	tween.tween_property(memory_overlay, "color:a", 0.14, 0.35)
 	tween.tween_property(memory_overlay, "color:a", 0.0, 0.55)
 	tween.tween_callback(func() -> void: memory_overlay.visible = false)
+
+
+func flash_hazard() -> void:
+	memory_overlay.color = Color(0.95, 0.22, 0.14, 0.42)
+	memory_overlay.visible = true
+	var tween := create_tween()
+	tween.tween_property(memory_overlay, "color:a", 0.0, 0.32)
+	tween.tween_callback(func() -> void: memory_overlay.visible = false)
+
+
+func fade_to_black(duration: float = 0.26) -> void:
+	if _fade_tween:
+		_fade_tween.kill()
+	fade_overlay.color = Color(0.02, 0.02, 0.04, 0.0)
+	fade_overlay.visible = true
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(fade_overlay, "color:a", 1.0, duration)
+	await _fade_tween.finished
+
+
+func fade_from_black(duration: float = 0.32) -> void:
+	if _fade_tween:
+		_fade_tween.kill()
+	fade_overlay.visible = true
+	fade_overlay.color = Color(0.02, 0.02, 0.04, 1.0)
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(fade_overlay, "color:a", 0.0, duration)
+	await _fade_tween.finished
+	fade_overlay.visible = false
