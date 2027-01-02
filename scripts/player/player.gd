@@ -5,6 +5,7 @@ signal hp_changed(current_hp: int, max_hp: int)
 signal stamina_changed(current_stamina: float, max_stamina: float)
 signal combo_changed(count: int)
 signal action_performed(action_name: String)
+signal impact_fx_requested(world_pos: Vector2, fx_type: String)
 signal player_died
 
 const FRAME_SIZE := Vector2i(48, 48)
@@ -58,6 +59,9 @@ var jump_buffer_timer: float = 0.0
 var stamina_regen_delay: float = 0.0
 var hurt_timer: float = 0.0
 var shake_intensity: float = 0.0
+var _target_zoom: float = 1.0
+var _afterimage_timer: float = 0.0
+var _was_on_floor: bool = true
 var combo_step: int = 0
 var combo_reset_timer: float = 0.0
 var hit_combo: int = 0
@@ -184,9 +188,17 @@ func _tick_timers(delta: float) -> void:
 		_counter_timer -= delta
 	if dash_timer > 0.0:
 		dash_timer -= delta
+		_afterimage_timer -= delta
+		if _afterimage_timer <= 0.0:
+			_afterimage_timer = 0.036
+			Afterimage.spawn_from_animated(get_parent(), visual, Color(0.52, 0.92, 1.0, 0.58), 0.2)
 		if dash_timer <= 0.0:
 			is_dashing = false
 			is_invulnerable = false
+	var on_floor_now := is_on_floor()
+	if on_floor_now and not _was_on_floor:
+		DustPuff.spawn(get_parent(), global_position + Vector2(0.0, -1.0), 0.0, 8, Color(0.86, 0.84, 0.78, 0.68))
+	_was_on_floor = on_floor_now
 
 
 func _capture_action_buffer() -> void:
@@ -247,6 +259,9 @@ func _handle_dash() -> void:
 		velocity.y = minf(velocity.y, 0.0)
 	SfxManager.play_dash()
 	action_performed.emit("dash")
+	_afterimage_timer = 0.0
+	Afterimage.spawn_from_animated(get_parent(), visual, Color(0.52, 0.92, 1.0, 0.68), 0.22)
+	DustPuff.spawn(get_parent(), global_position + Vector2(-facing * 6.0, -2.0), -facing, 8, Color(0.82, 0.92, 1.0, 0.72))
 	HitSparks.spawn(get_parent(), global_position + Vector2(0, -4), Color(0.75, 0.85, 0.95), 6)
 
 
@@ -280,6 +295,7 @@ func _handle_jump() -> void:
 		coyote_timer = 0.0
 		jump_buffer_timer = 0.0
 		SfxManager.play_jump()
+		DustPuff.spawn(get_parent(), global_position + Vector2(0.0, -1.0), 0.0, 6)
 		action_performed.emit("jump")
 	if Input.is_action_just_released("jump") and velocity.y < -90.0:
 		velocity.y *= 0.55
@@ -334,6 +350,12 @@ func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback:
 	velocity.x = facing * lunge_speed
 	visual.play(anim_name)
 	hitbox.monitoring = true
+	var is_heavy_swing := anim_name == "attack_heavy"
+	var arc_color := Color(1.0, 0.86, 0.42, 0.95) if is_heavy_swing else Color(0.88, 0.96, 1.0, 0.88)
+	var arc_tilt := -0.65 if knockback.y <= -180.0 else (0.55 if knockback.y >= 100.0 else -0.15)
+	SlashArc.spawn(get_parent(), global_position + Vector2(facing * 12.0, -18.0), facing, arc_color, 22.0 if is_heavy_swing else 17.0, arc_tilt, 0.16 if is_heavy_swing else 0.12)
+	if is_heavy_swing:
+		Afterimage.spawn_from_animated(get_parent(), visual, Color(1.0, 0.86, 0.45, 0.55), 0.2)
 
 	var combo_mult := 1.0 + minf(0.3, hit_combo * 0.1)
 	var counter_mult := 1.25 if _counter_timer > 0.0 else 1.0
@@ -367,8 +389,11 @@ func _perform_attack(anim_name: String, damage: int, cooldown: float, knockback:
 			_can_jump_cancel = true
 		var is_heavy_hit := final_damage >= 20
 		SfxManager.play_hit(is_heavy_hit)
-		HitSparks.spawn(get_parent(), hitbox.global_position, Color(1.0, 0.9, 0.4) if is_heavy_hit else Color.WHITE, 12 if is_heavy_hit else 7)
-		_trigger_camera_shake(2.5 if not is_heavy_hit else 5.0)
+		HitSparks.spawn(get_parent(), hitbox.global_position, Color(1.0, 0.9, 0.4) if is_heavy_hit else Color.WHITE, 16 if is_heavy_hit else 8)
+		_trigger_camera_shake(2.8 if not is_heavy_hit else 6.0)
+		if is_heavy_hit:
+			_zoom_punch(1.065)
+			impact_fx_requested.emit(hitbox.global_position, "heavy")
 		await _apply_hitstop(hitstop)
 		if my_token != _attack_token or is_dead:
 			return
@@ -390,9 +415,13 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, attacker: Node2
 		_counter_timer = 1.4
 		current_stamina = minf(max_stamina, current_stamina + 15.0)
 		stamina_changed.emit(current_stamina, max_stamina)
-		_trigger_camera_shake(4.5)
+		_trigger_camera_shake(5.5)
+		_zoom_punch(1.08)
 		SfxManager.play_parry()
-		HitSparks.spawn(get_parent(), global_position + Vector2(facing * 10.0, -18.0), Color(0.5, 0.95, 1.0), 14)
+		var parry_pos := global_position + Vector2(facing * 10.0, -18.0)
+		HitSparks.spawn(get_parent(), parry_pos, Color(0.5, 0.95, 1.0), 18)
+		SlashArc.spawn(get_parent(), parry_pos, facing, Color(0.5, 0.95, 1.0, 0.95), 24.0, 0.0, 0.18)
+		impact_fx_requested.emit(parry_pos, "parry")
 		visual.modulate = Color(1.3, 1.3, 0.6)
 		if attacker and attacker.has_method("on_parried"):
 			attacker.on_parried(Vector2(-facing * 150.0, -50.0))
@@ -446,6 +475,11 @@ func _trigger_camera_shake(amount: float) -> void:
 	shake_intensity = maxf(shake_intensity, amount)
 
 
+func _zoom_punch(zoom_level: float) -> void:
+	_target_zoom = maxf(_target_zoom, zoom_level)
+	camera.zoom = Vector2(_target_zoom, _target_zoom)
+
+
 func _update_camera_shake(delta: float) -> void:
 	if shake_intensity > 0.1:
 		camera.offset = Vector2(randf_range(-shake_intensity, shake_intensity), randf_range(-shake_intensity, shake_intensity))
@@ -453,6 +487,12 @@ func _update_camera_shake(delta: float) -> void:
 	else:
 		camera.offset = Vector2.ZERO
 		shake_intensity = 0.0
+	if _target_zoom > 1.001 or camera.zoom.x > 1.001:
+		_target_zoom = lerpf(_target_zoom, 1.0, 9.0 * delta)
+		var z := lerpf(camera.zoom.x, 1.0, 10.0 * delta)
+		camera.zoom = Vector2(z, z)
+	else:
+		camera.zoom = Vector2.ONE
 
 
 func _flash_hurt() -> void:
