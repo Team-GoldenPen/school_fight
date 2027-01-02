@@ -9,6 +9,9 @@ signal replay_requested
 
 enum EndAction { NONE, NEXT_TIER, REPLAY }
 
+@onready var post_fx_overlay: ColorRect = $PostFXOverlay
+@onready var letterbox_top: ColorRect = $LetterboxTop
+@onready var letterbox_bottom: ColorRect = $LetterboxBottom
 @onready var top_bar: HBoxContainer = $TopBar
 @onready var player_bars: VBoxContainer = $TopBar/PlayerBars
 @onready var tier_label: Label = $TopBar/TierLabel
@@ -42,6 +45,9 @@ var _current_sequence_id: String = ""
 var _end_action: EndAction = EndAction.NONE
 var _typing_tween: Tween = null
 var _fade_tween: Tween = null
+var _shockwave_tween: Tween = null
+var _impact_tween: Tween = null
+var _letterbox_tween: Tween = null
 var _is_typing: bool = false
 var _is_cutscene: bool = false
 var _awaiting_choice: bool = false
@@ -285,6 +291,7 @@ func _advance_dialogue() -> void:
 	var speaker: String = str(entry.get("speaker", "Narrator"))
 	speaker_label.text = speaker
 	speaker_label.visible = not speaker.is_empty()
+	speaker_label.add_theme_color_override("font_color", _get_speaker_color(speaker))
 	if speaker.begins_with("Memory Fragment"):
 		_trigger_memory_vignette()
 	var full_text: String = str(entry.get("text", ""))
@@ -377,3 +384,73 @@ func fade_from_black(duration: float = 0.32) -> void:
 	_fade_tween.tween_property(fade_overlay, "color:a", 0.0, duration)
 	await _fade_tween.finished
 	fade_overlay.visible = false
+
+
+func set_atmosphere_grade(vignette_color: Color, vignette_strength: float, tint_color: Color, tint_strength: float) -> void:
+	var mat := post_fx_overlay.material as ShaderMaterial
+	if mat == null:
+		return
+	mat.set_shader_parameter("vignette_color", vignette_color)
+	mat.set_shader_parameter("vignette_strength", vignette_strength)
+	mat.set_shader_parameter("tint_color", tint_color)
+	mat.set_shader_parameter("tint_strength", tint_strength)
+
+
+func trigger_shockwave(screen_uv: Vector2, strength: float = 0.032, duration: float = 0.34) -> void:
+	var mat := post_fx_overlay.material as ShaderMaterial
+	if mat == null:
+		return
+	if _shockwave_tween:
+		_shockwave_tween.kill()
+	mat.set_shader_parameter("shockwave_center", Vector2(clampf(screen_uv.x, 0.05, 0.95), clampf(screen_uv.y, 0.05, 0.95)))
+	mat.set_shader_parameter("shockwave_radius", 0.0)
+	mat.set_shader_parameter("shockwave_strength", strength)
+	_shockwave_tween = create_tween()
+	_shockwave_tween.set_parallel(true)
+	_shockwave_tween.tween_method(func(r: float) -> void: mat.set_shader_parameter("shockwave_radius", r), 0.02, 0.95, duration).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_shockwave_tween.tween_method(func(s: float) -> void: mat.set_shader_parameter("shockwave_strength", s), strength, 0.0, duration).set_ease(Tween.EASE_IN)
+
+
+func trigger_impact_frame(duration: float = 0.055, flash_strength: float = 0.85, tint: Color = Color(1.0, 0.96, 0.88, 1.0)) -> void:
+	var mat := post_fx_overlay.material as ShaderMaterial
+	if mat == null:
+		return
+	if _impact_tween:
+		_impact_tween.kill()
+	mat.set_shader_parameter("impact_tint", tint)
+	mat.set_shader_parameter("impact_flash", flash_strength)
+	_impact_tween = create_tween()
+	_impact_tween.set_ignore_time_scale(true)
+	_impact_tween.tween_interval(duration)
+	_impact_tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("impact_flash", v), flash_strength, 0.0, 0.07)
+
+
+func set_letterbox(active: bool) -> void:
+	if _letterbox_tween:
+		_letterbox_tween.kill()
+	_letterbox_tween = create_tween()
+	_letterbox_tween.set_parallel(true)
+	var top_target := 0.0 if active else -24.0
+	var bot_target := 248.0 if active else 270.0
+	_letterbox_tween.tween_property(letterbox_top, "offset_top", top_target, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_letterbox_tween.tween_property(letterbox_top, "offset_bottom", top_target + 22.0, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_letterbox_tween.tween_property(letterbox_bottom, "offset_top", bot_target, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_letterbox_tween.tween_property(letterbox_bottom, "offset_bottom", bot_target + 22.0, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+
+
+func _get_speaker_color(speaker: String) -> Color:
+	if speaker.begins_with("Evan"):
+		return Color(0.68, 0.9, 1.0, 1.0)
+	if speaker.begins_with("Hailey") or speaker == "???":
+		return Color(1.0, 0.56, 0.62, 1.0)
+	if speaker.begins_with("Rachel"):
+		return Color(0.62, 0.8, 1.0, 1.0)
+	if speaker.begins_with("Samuel"):
+		return Color(1.0, 0.86, 0.48, 1.0)
+	if speaker.begins_with("Aby"):
+		return Color(0.58, 0.95, 0.72, 1.0)
+	if speaker.begins_with("Homeroom Teacher") or speaker.begins_with("Teacher"):
+		return Color(0.95, 0.88, 0.66, 1.0)
+	if speaker.begins_with("Memory Fragment"):
+		return Color(0.58, 0.92, 1.0, 1.0)
+	return Color(0.94, 0.94, 0.96, 1.0)
