@@ -55,23 +55,63 @@ color = Color(0.35, 0.75, 1, 0)
 
 [node name="TopBar" type="HBoxContainer" parent="."]
 offset_left = 12.0
-offset_top = 8.0
+offset_top = 6.0
 offset_right = 468.0
-offset_bottom = 36.0
+offset_bottom = 44.0
 theme_override_constants/separation = 12
 
 [node name="PlayerBars" type="VBoxContainer" parent="TopBar"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(152, 0)
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="PlayerHP" type="ProgressBar" parent="TopBar/PlayerBars"]
-custom_minimum_size = Vector2(150, 12)
+[node name="PlayerHeader" type="HBoxContainer" parent="TopBar/PlayerBars"]
 layout_mode = 2
+
+[node name="PlayerName" type="Label" parent="TopBar/PlayerBars/PlayerHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.82, 0.94, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 8
+text = "EVAN"
+
+[node name="PlayerHPText" type="Label" parent="TopBar/PlayerBars/PlayerHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 0.92)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 8
+text = "100/100"
+horizontal_alignment = 2
+
+[node name="PlayerHPStack" type="Control" parent="TopBar/PlayerBars"]
+custom_minimum_size = Vector2(152, 10)
+layout_mode = 2
+
+[node name="PlayerHPLag" type="ProgressBar" parent="TopBar/PlayerBars/PlayerHPStack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+show_percentage = false
+
+[node name="PlayerHP" type="ProgressBar" parent="TopBar/PlayerBars/PlayerHPStack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 show_percentage = false
 
 [node name="PlayerStamina" type="ProgressBar" parent="TopBar/PlayerBars"]
-custom_minimum_size = Vector2(150, 6)
+custom_minimum_size = Vector2(152, 5)
 layout_mode = 2
 show_percentage = false
 
@@ -79,58 +119,107 @@ show_percentage = false
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.95)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 9
 text = "COMBO x2"
 
 [node name="TierLabel" type="Label" parent="TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.92)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 10
 text = "Tier 1"
 horizontal_alignment = 1
 
 [node name="OpponentBars" type="VBoxContainer" parent="TopBar"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(152, 0)
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="OpponentName" type="Label" parent="TopBar/OpponentBars"]
+[node name="OpponentHeader" type="HBoxContainer" parent="TopBar/OpponentBars"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+
+[node name="OpponentHPText" type="Label" parent="TopBar/OpponentBars/OpponentHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.86, 0.92)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 8
+text = "100/100"
+
+[node name="OpponentName" type="Label" parent="TopBar/OpponentBars/OpponentHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.82, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 8
 text = "Opponent"
 horizontal_alignment = 2
 
-[node name="OpponentHP" type="ProgressBar" parent="TopBar/OpponentBars"]
-custom_minimum_size = Vector2(150, 12)
+[node name="OpponentHPStack" type="Control" parent="TopBar/OpponentBars"]
+custom_minimum_size = Vector2(152, 10)
 layout_mode = 2
+
+[node name="OpponentHPLag" type="ProgressBar" parent="TopBar/OpponentBars/OpponentHPStack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+show_percentage = false
+
+[node name="OpponentHP" type="ProgressBar" parent="TopBar/OpponentBars/OpponentHPStack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 show_percentage = false
 
 [node name="MercyPrompt" type="Label" parent="TopBar/OpponentBars"]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.95)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 8
 text = "[M] OFFER MERCY"
 horizontal_alignment = 2
 
 [node name="StatusLabel" type="Label" parent="."]
 offset_left = 12.0
-offset_top = 248.0
+offset_top = 250.0
 offset_right = 468.0
 offset_bottom = 266.0
-theme_override_font_sizes/font_size = 9
+theme_override_colors/font_color = Color(0.92, 0.93, 0.96, 0.9)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.95)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 8
 text = "Controls"
 horizontal_alignment = 1
 
 [node name="DialoguePanel" type="PanelContainer" parent="."]
 visible = false
-offset_left = 40.0
-offset_top = 172.0
-offset_right = 440.0
+offset_left = 36.0
+offset_top = 170.0
+offset_right = 444.0
 offset_bottom = 244.0
 
 [node name="VBox" type="VBoxContainer" parent="DialoguePanel"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="SpeakerLabel" type="Label" parent="DialoguePanel/VBox"]
 layout_mode = 2
@@ -156,26 +245,26 @@ theme_override_constants/separation = 8
 
 [node name="NextButton" type="Button" parent="DialoguePanel/VBox/Buttons"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 text = "Next"
 
 [node name="ContinueButton" type="Button" parent="DialoguePanel/VBox/Buttons"]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 text = "Next Tier"
 
 [node name="ReplayButton" type="Button" parent="DialoguePanel/VBox/Buttons"]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
-text = "Replay Act 1"
+theme_override_font_sizes/font_size = 9
+text = "Replay"
 
 [node name="ChoicePanel" type="PanelContainer" parent="."]
 visible = false
-offset_left = 120.0
-offset_top = 84.0
-offset_right = 360.0
+offset_left = 114.0
+offset_top = 82.0
+offset_right = 366.0
 offset_bottom = 168.0
 
 [node name="VBox" type="VBoxContainer" parent="ChoicePanel"]
@@ -184,8 +273,10 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="ChoicePanel/VBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 text = "Opponent is defeated."
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="ChoicePanel/VBox"]
 layout_mode = 2
@@ -193,13 +284,15 @@ alignment = 1
 theme_override_constants/separation = 16
 
 [node name="SpareButton" type="Button" parent="ChoicePanel/VBox/Buttons"]
-custom_minimum_size = Vector2(84, 0)
+custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 text = "SPARE"
 
 [node name="KillButton" type="Button" parent="ChoicePanel/VBox/Buttons"]
-custom_minimum_size = Vector2(84, 0)
+custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 text = "KILL"
 
 [node name="CutsceneOverlay" type="ColorRect" parent="."]
@@ -248,6 +341,119 @@ theme_override_colors/font_color = Color(0.62, 0.62, 0.68, 1)
 theme_override_font_sizes/font_size = 8
 text = "[Enter] Next"
 horizontal_alignment = 2
+
+[node name="PauseDim" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.04, 0.62)
+
+[node name="PausePanel" type="PanelContainer" parent="."]
+visible = false
+offset_left = 136.0
+offset_top = 28.0
+offset_right = 344.0
+offset_bottom = 242.0
+
+[node name="MainBox" type="VBoxContainer" parent="PausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="PausePanel/MainBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.76, 1)
+theme_override_font_sizes/font_size = 12
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PausePanel/MainBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "RESUME"
+
+[node name="RestartButton" type="Button" parent="PausePanel/MainBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "RESTART STAGE"
+
+[node name="BgmRow" type="HBoxContainer" parent="PausePanel/MainBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="PausePanel/MainBox/BgmRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "BGM"
+
+[node name="BgmSlider" type="HSlider" parent="PausePanel/MainBox/BgmRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="SfxRow" type="HBoxContainer" parent="PausePanel/MainBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="PausePanel/MainBox/SfxRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "SFX"
+
+[node name="SfxSlider" type="HSlider" parent="PausePanel/MainBox/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="ControlsButton" type="Button" parent="PausePanel/MainBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "CONTROLS"
+
+[node name="TitleButton" type="Button" parent="PausePanel/MainBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "TITLE SCREEN"
+
+[node name="ControlsBox" type="VBoxContainer" parent="PausePanel"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Header" type="Label" parent="PausePanel/ControlsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.76, 1)
+theme_override_font_sizes/font_size = 11
+text = "CONTROLS"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="PausePanel/ControlsBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 8
+text = "A / D : Move
+W / Space : Jump
+Shift : Dash (i-frames)
+J / K : Light / Heavy Attack
+U : Launcher / Air Slam
+L : Block / Perfect Parry
+E : Interact | M : Mercy
+Esc : Pause"
+
+[node name="BackButton" type="Button" parent="PausePanel/ControlsBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "BACK"
 
 [node name="FadeOverlay" type="ColorRect" parent="."]
 visible = false
