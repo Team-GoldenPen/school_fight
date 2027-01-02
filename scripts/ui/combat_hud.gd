@@ -6,6 +6,8 @@ signal dialogue_finished(sequence_id: String)
 signal dialogue_choice_selected(sequence_id: String, flag_key: String, flag_value: String)
 signal next_tier_requested
 signal replay_requested
+signal restart_stage_requested
+signal title_requested
 
 enum EndAction { NONE, NEXT_TIER, REPLAY }
 
@@ -14,14 +16,18 @@ enum EndAction { NONE, NEXT_TIER, REPLAY }
 @onready var letterbox_bottom: ColorRect = $LetterboxBottom
 @onready var top_bar: HBoxContainer = $TopBar
 @onready var player_bars: VBoxContainer = $TopBar/PlayerBars
+@onready var player_hp_text: Label = $TopBar/PlayerBars/PlayerHeader/PlayerHPText
 @onready var tier_label: Label = $TopBar/TierLabel
 @onready var memory_overlay: ColorRect = $MemoryOverlay
-@onready var player_hp_bar: ProgressBar = $TopBar/PlayerBars/PlayerHP
+@onready var player_hp_lag: ProgressBar = $TopBar/PlayerBars/PlayerHPStack/PlayerHPLag
+@onready var player_hp_bar: ProgressBar = $TopBar/PlayerBars/PlayerHPStack/PlayerHP
 @onready var player_stamina_bar: ProgressBar = $TopBar/PlayerBars/PlayerStamina
 @onready var combo_label: Label = $TopBar/PlayerBars/ComboLabel
 @onready var opponent_bars: VBoxContainer = $TopBar/OpponentBars
-@onready var opponent_name_label: Label = $TopBar/OpponentBars/OpponentName
-@onready var opponent_hp_bar: ProgressBar = $TopBar/OpponentBars/OpponentHP
+@onready var opponent_hp_text: Label = $TopBar/OpponentBars/OpponentHeader/OpponentHPText
+@onready var opponent_name_label: Label = $TopBar/OpponentBars/OpponentHeader/OpponentName
+@onready var opponent_hp_lag: ProgressBar = $TopBar/OpponentBars/OpponentHPStack/OpponentHPLag
+@onready var opponent_hp_bar: ProgressBar = $TopBar/OpponentBars/OpponentHPStack/OpponentHP
 @onready var mercy_prompt: Label = $TopBar/OpponentBars/MercyPrompt
 @onready var choice_panel: PanelContainer = $ChoicePanel
 @onready var choice_title: Label = $ChoicePanel/VBox/Title
@@ -38,6 +44,17 @@ enum EndAction { NONE, NEXT_TIER, REPLAY }
 @onready var cutscene_overlay: ColorRect = $CutsceneOverlay
 @onready var cutscene_label: Label = $CutsceneOverlay/CutsceneLabel
 @onready var cutscene_hint: Label = $CutsceneOverlay/CutsceneHint
+@onready var pause_dim: ColorRect = $PauseDim
+@onready var pause_panel: PanelContainer = $PausePanel
+@onready var pause_main_box: VBoxContainer = $PausePanel/MainBox
+@onready var pause_controls_box: VBoxContainer = $PausePanel/ControlsBox
+@onready var resume_button: Button = $PausePanel/MainBox/ResumeButton
+@onready var restart_button: Button = $PausePanel/MainBox/RestartButton
+@onready var bgm_slider: HSlider = $PausePanel/MainBox/BgmRow/BgmSlider
+@onready var sfx_slider: HSlider = $PausePanel/MainBox/SfxRow/SfxSlider
+@onready var pause_controls_button: Button = $PausePanel/MainBox/ControlsButton
+@onready var title_button: Button = $PausePanel/MainBox/TitleButton
+@onready var pause_back_button: Button = $PausePanel/ControlsBox/BackButton
 @onready var fade_overlay: ColorRect = $FadeOverlay
 
 var _dialogue_queue: Array[Dictionary] = []
@@ -48,32 +65,129 @@ var _fade_tween: Tween = null
 var _shockwave_tween: Tween = null
 var _impact_tween: Tween = null
 var _letterbox_tween: Tween = null
+var _player_lag_tween: Tween = null
+var _opp_lag_tween: Tween = null
+var _player_hp_fill: StyleBoxFlat = null
 var _is_typing: bool = false
 var _is_cutscene: bool = false
 var _awaiting_choice: bool = false
 var _pending_choices: Array = []
+var _is_paused: bool = false
 
 
 func _ready() -> void:
+	_apply_pixel_theme()
 	choice_panel.visible = false
 	dialogue_panel.visible = false
 	cutscene_overlay.visible = false
+	pause_dim.visible = false
+	pause_panel.visible = false
+	pause_controls_box.visible = false
 	fade_overlay.visible = false
 	choices_box.visible = false
 	mercy_prompt.visible = false
-	status_label.text = "A/D: Move | W/Space: Jump | Shift: Dash | J/K/U: Attack | L: Parry | E: Interact | M: Mercy"
+	status_label.text = "A/D: Move | W/Space: Jump | Shift: Dash | J/K/U: Attack | L: Parry | E: Interact | M: Mercy | Esc: Pause"
 	update_tier_label(GameState.current_tier)
+
 	spare_button.pressed.connect(_on_spare_pressed)
 	kill_button.pressed.connect(_on_kill_pressed)
 	next_button.pressed.connect(_advance_dialogue)
 	continue_button.pressed.connect(func() -> void:
+		SfxManager.play_ui_confirm()
 		dialogue_panel.visible = false
 		next_tier_requested.emit()
 	)
 	replay_button.pressed.connect(func() -> void:
+		SfxManager.play_ui_confirm()
 		dialogue_panel.visible = false
 		replay_requested.emit()
 	)
+
+	bgm_slider.value = GameState.bgm_volume
+	sfx_slider.value = GameState.sfx_volume
+	bgm_slider.value_changed.connect(func(v: float) -> void: SfxManager.set_bgm_volume(v))
+	sfx_slider.value_changed.connect(func(v: float) -> void: SfxManager.set_sfx_volume(v))
+	resume_button.pressed.connect(func() -> void:
+		SfxManager.play_ui_confirm()
+		set_paused(false)
+	)
+	restart_button.pressed.connect(func() -> void:
+		SfxManager.play_ui_confirm()
+		set_paused(false)
+		restart_stage_requested.emit()
+	)
+	pause_controls_button.pressed.connect(func() -> void:
+		SfxManager.play_ui_confirm()
+		pause_main_box.visible = false
+		pause_controls_box.visible = true
+		pause_back_button.grab_focus()
+	)
+	pause_back_button.pressed.connect(func() -> void:
+		SfxManager.play_ui_cancel()
+		pause_controls_box.visible = false
+		pause_main_box.visible = true
+		pause_controls_button.grab_focus()
+	)
+	title_button.pressed.connect(func() -> void:
+		SfxManager.play_ui_cancel()
+		set_paused(false)
+		title_requested.emit()
+	)
+
+
+func _apply_pixel_theme() -> void:
+	dialogue_panel.add_theme_stylebox_override("panel", UiTheme.make_panel_style())
+	choice_panel.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.06, 0.05, 0.09, 0.96), Color(0.9, 0.72, 0.42, 0.95), 10, 8))
+	pause_panel.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.05, 0.05, 0.1, 0.96), Color(0.84, 0.74, 0.48, 0.95), 10, 8))
+
+	# Player HP bar + trailing damage lag
+	player_hp_lag.add_theme_stylebox_override("background", UiTheme.make_bar_bg(Color(0.68, 0.84, 0.96, 0.85)))
+	player_hp_lag.add_theme_stylebox_override("fill", UiTheme.make_bar_fill(Color(1.0, 0.92, 0.72, 0.95)))
+	var transparent_bg := StyleBoxEmpty.new()
+	player_hp_bar.add_theme_stylebox_override("background", transparent_bg)
+	_player_hp_fill = UiTheme.make_bar_fill(Color(0.22, 0.82, 0.48, 1.0))
+	player_hp_bar.add_theme_stylebox_override("fill", _player_hp_fill)
+
+	# Player Stamina bar
+	player_stamina_bar.add_theme_stylebox_override("background", UiTheme.make_bar_bg(Color(0.75, 0.65, 0.36, 0.75)))
+	player_stamina_bar.add_theme_stylebox_override("fill", UiTheme.make_bar_fill(Color(0.96, 0.76, 0.24, 1.0)))
+
+	# Opponent HP bar + trailing damage lag
+	opponent_hp_lag.add_theme_stylebox_override("background", UiTheme.make_bar_bg(Color(0.92, 0.52, 0.52, 0.85)))
+	opponent_hp_lag.add_theme_stylebox_override("fill", UiTheme.make_bar_fill(Color(1.0, 0.88, 0.62, 0.95)))
+	opponent_hp_bar.add_theme_stylebox_override("background", transparent_bg)
+	opponent_hp_bar.add_theme_stylebox_override("fill", UiTheme.make_bar_fill(Color(0.88, 0.2, 0.26, 1.0)))
+
+	# Buttons
+	UiTheme.style_button(next_button)
+	UiTheme.style_button(continue_button, Color(0.55, 0.92, 0.72, 1.0))
+	UiTheme.style_button(replay_button)
+	UiTheme.style_button(spare_button, Color(0.45, 0.92, 0.78, 1.0))
+	UiTheme.style_button(kill_button, Color(0.96, 0.32, 0.36, 1.0))
+	UiTheme.style_button(resume_button, Color(0.55, 0.92, 0.72, 1.0))
+	UiTheme.style_button(restart_button)
+	UiTheme.style_button(pause_controls_button)
+	UiTheme.style_button(title_button, Color(0.92, 0.52, 0.48, 1.0))
+	UiTheme.style_button(pause_back_button)
+
+
+func set_paused(paused: bool) -> void:
+	if paused and choice_panel.visible:
+		return
+	_is_paused = paused
+	pause_dim.visible = paused
+	pause_panel.visible = paused
+	pause_main_box.visible = true
+	pause_controls_box.visible = false
+	get_tree().paused = paused
+	if paused:
+		bgm_slider.set_value_no_signal(GameState.bgm_volume)
+		sfx_slider.set_value_no_signal(GameState.sfx_volume)
+		resume_button.grab_focus()
+
+
+func is_pause_open() -> bool:
+	return _is_paused
 
 
 func update_tier_label(tier: int) -> void:
@@ -94,8 +208,27 @@ func set_status_text(text: String) -> void:
 
 
 func update_player_hp(current: int, max_hp: int) -> void:
+	var prev_val := player_hp_bar.value
 	player_hp_bar.max_value = max_hp
 	player_hp_bar.value = current
+	player_hp_lag.max_value = max_hp
+	player_hp_text.text = "%d/%d" % [current, max_hp]
+	if _player_hp_fill:
+		var ratio := float(current) / maxf(1.0, float(max_hp))
+		if ratio <= 0.25:
+			_player_hp_fill.bg_color = Color(0.92, 0.24, 0.28, 1.0)
+		elif ratio <= 0.5:
+			_player_hp_fill.bg_color = Color(0.95, 0.68, 0.22, 1.0)
+		else:
+			_player_hp_fill.bg_color = Color(0.22, 0.82, 0.48, 1.0)
+	if current < int(prev_val) and player_hp_lag.value > float(current):
+		if _player_lag_tween:
+			_player_lag_tween.kill()
+		_player_lag_tween = create_tween()
+		_player_lag_tween.tween_interval(0.14)
+		_player_lag_tween.tween_property(player_hp_lag, "value", float(current), 0.36).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	else:
+		player_hp_lag.value = current
 
 
 func update_player_stamina(current: float, max_stamina: float) -> void:
@@ -120,14 +253,25 @@ func set_opponent_visible(is_visible: bool) -> void:
 
 
 func set_opponent_info(display_name: String, current: int, max_hp: int) -> void:
+	var name_changed := opponent_name_label.text != display_name
+	var prev_val := opponent_hp_bar.value
 	opponent_name_label.text = display_name
 	opponent_hp_bar.max_value = max_hp
 	opponent_hp_bar.value = current
+	opponent_hp_lag.max_value = max_hp
+	opponent_hp_text.text = "%d/%d" % [current, max_hp]
+	if not name_changed and current < int(prev_val) and opponent_hp_lag.value > float(current):
+		if _opp_lag_tween:
+			_opp_lag_tween.kill()
+		_opp_lag_tween = create_tween()
+		_opp_lag_tween.tween_interval(0.14)
+		_opp_lag_tween.tween_property(opponent_hp_lag, "value", float(current), 0.38).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	else:
+		opponent_hp_lag.value = current
 
 
 func update_opponent_hp(current: int, max_hp: int) -> void:
-	opponent_hp_bar.max_value = max_hp
-	opponent_hp_bar.value = current
+	set_opponent_info(opponent_name_label.text, current, max_hp)
 
 
 func start_dialogue(sequence_id: String, lines: Array[Dictionary], end_action: EndAction = EndAction.NONE) -> void:
@@ -140,7 +284,7 @@ func start_dialogue(sequence_id: String, lines: Array[Dictionary], end_action: E
 	continue_button.visible = false
 	replay_button.visible = false
 	next_button.visible = true
-	dialogue_panel.offset_top = 172.0
+	dialogue_panel.offset_top = 170.0
 	dialogue_panel.visible = true
 	next_button.grab_focus()
 	_advance_dialogue()
@@ -159,6 +303,26 @@ func start_cutscene(sequence_id: String, lines: Array[Dictionary], end_action: E
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		if _is_paused:
+			if pause_controls_box.visible:
+				pause_controls_box.visible = false
+				pause_main_box.visible = true
+				pause_controls_button.grab_focus()
+			else:
+				SfxManager.play_ui_cancel()
+				set_paused(false)
+			get_viewport().set_input_as_handled()
+			return
+		elif not choice_panel.visible:
+			SfxManager.play_ui_confirm()
+			set_paused(true)
+			get_viewport().set_input_as_handled()
+			return
+
+	if _is_paused:
+		return
+
 	if _is_cutscene and cutscene_overlay.visible:
 		if event.is_action_pressed("ui_accept") and not event.is_echo():
 			_advance_cutscene()
@@ -230,7 +394,7 @@ func _clear_choices() -> void:
 	for child in choices_box.get_children():
 		child.queue_free()
 	choices_box.visible = false
-	dialogue_panel.offset_top = 172.0
+	dialogue_panel.offset_top = 170.0
 
 
 func _present_choices() -> void:
@@ -238,7 +402,7 @@ func _present_choices() -> void:
 		return
 	for child in choices_box.get_children():
 		child.queue_free()
-	dialogue_panel.offset_top = 128.0
+	dialogue_panel.offset_top = 126.0
 	choices_box.visible = true
 	next_button.visible = false
 	var first_btn: Button = null
@@ -248,6 +412,7 @@ func _present_choices() -> void:
 		btn.text = str(choice.get("text", "..."))
 		btn.add_theme_font_size_override("font_size", 9)
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		UiTheme.style_button(btn)
 		btn.pressed.connect(_on_dialogue_choice_pressed.bind(choice))
 		choices_box.add_child(btn)
 		if first_btn == null:
@@ -257,6 +422,7 @@ func _present_choices() -> void:
 
 
 func _on_dialogue_choice_pressed(choice: Dictionary) -> void:
+	SfxManager.play_ui_confirm()
 	var flag_key := str(choice.get("flag_key", ""))
 	var flag_value := str(choice.get("flag_value", ""))
 	if not flag_key.is_empty():
@@ -306,7 +472,7 @@ func _advance_dialogue() -> void:
 		_awaiting_choice = false
 		_pending_choices.clear()
 		choices_box.visible = false
-		dialogue_panel.offset_top = 172.0
+		dialogue_panel.offset_top = 170.0
 		next_button.visible = true
 
 	_is_typing = true
@@ -330,6 +496,7 @@ func show_morality_choice(display_name: String) -> void:
 	choice_title.text = "%s is defeated. Decide their fate:" % display_name
 	choice_panel.visible = true
 	get_tree().paused = true
+	spare_button.grab_focus()
 
 
 func _on_spare_pressed() -> void:
