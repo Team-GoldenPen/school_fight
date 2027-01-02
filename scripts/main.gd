@@ -37,6 +37,7 @@ var _tutorial_finished: bool = false
 var _lava_resetting: bool = false
 var _transitioning: bool = false
 var current_level: Node2D = null
+var _current_atmosphere: StageAtmosphere = null
 var player: Player = null
 var opponents: Array[OpponentBase] = []
 var pending_opponent: OpponentBase = null
@@ -84,6 +85,7 @@ func _clear_level() -> void:
 	pending_opponent = null
 	player = null
 	current_level = null
+	_current_atmosphere = null
 
 
 func _attach_player(level: Node2D) -> Player:
@@ -92,12 +94,47 @@ func _attach_player(level: Node2D) -> Player:
 	p.hp_changed.connect(hud.update_player_hp)
 	p.stamina_changed.connect(hud.update_player_stamina)
 	p.combo_changed.connect(hud.update_combo)
+	p.impact_fx_requested.connect(_on_impact_fx_requested)
 	p.player_died.connect(_on_player_died)
 	hud.update_player_hp(p.current_hp, p.max_hp)
 	hud.update_player_stamina(p.current_stamina, p.max_stamina)
 	hud.update_combo(0)
 	_clamp_camera_to_level(p, level)
 	return p
+
+
+func _apply_stage_atmosphere(level: Node2D, stage_key: String) -> void:
+	var lethality := GameState.killed_opponents.size()
+	_current_atmosphere = StageAtmosphere.setup(level, stage_key, lethality)
+	var grade := StageAtmosphere.get_grade_preset(stage_key, lethality)
+	hud.set_atmosphere_grade(
+		grade["vignette_color"],
+		grade["vignette_strength"],
+		grade["tint_color"],
+		grade["tint_strength"]
+	)
+
+
+func _world_to_screen_uv(world_pos: Vector2) -> Vector2:
+	var vp_size := get_viewport_rect().size
+	if vp_size.x <= 0.0 or vp_size.y <= 0.0:
+		return Vector2(0.5, 0.5)
+	var screen_pos := get_viewport().get_canvas_transform() * world_pos
+	return Vector2(screen_pos.x / vp_size.x, screen_pos.y / vp_size.y)
+
+
+func _on_impact_fx_requested(world_pos: Vector2, fx_type: String) -> void:
+	var uv := _world_to_screen_uv(world_pos)
+	match fx_type:
+		"parry":
+			hud.trigger_impact_frame(0.055, 0.85, Color(0.75, 0.96, 1.0, 1.0))
+			hud.trigger_shockwave(uv, 0.042, 0.36)
+		"heavy":
+			hud.trigger_impact_frame(0.04, 0.62, Color(1.0, 0.94, 0.78, 1.0))
+			hud.trigger_shockwave(uv, 0.028, 0.3)
+		"ko":
+			hud.trigger_impact_frame(0.08, 0.92, Color(1.0, 0.9, 0.82, 1.0))
+			hud.trigger_shockwave(uv, 0.052, 0.44)
 
 
 func _clamp_camera_to_level(p: Player, level: Node2D) -> void:
@@ -112,6 +149,7 @@ func _start_prologue_flashback() -> void:
 	_clear_level()
 	_current_stage = Stage.PROLOGUE_FLASHBACK
 	SfxManager.start_calm_bgm()
+	hud.set_letterbox(false)
 	hud.set_hud_bars_visible(false)
 	hud.set_mercy_available(false)
 	hud.update_tier_label_text("")
@@ -167,6 +205,8 @@ func _load_prologue_stage(stage: Stage) -> void:
 	match stage:
 		Stage.PROLOGUE_CLASSROOM:
 			SfxManager.stop_calm_bgm(true)
+			_apply_stage_atmosphere(current_level, "classroom")
+			hud.set_letterbox(false)
 			hud.update_tier_label_text("Prologue — Classroom")
 			hud.set_hud_bars_visible(true)
 			hud.set_opponent_visible(false)
@@ -183,6 +223,8 @@ func _load_prologue_stage(stage: Stage) -> void:
 
 		Stage.PROLOGUE_LAVA:
 			SfxManager.start_calm_bgm()
+			_apply_stage_atmosphere(current_level, "prologue_lava")
+			hud.set_letterbox(false)
 			hud.update_tier_label_text("Prologue — After School")
 			hud.set_hud_bars_visible(false)
 			hud.set_status_text("A/D: Move | W/Space: Jump | Avoid the red lava tiles!")
@@ -196,6 +238,8 @@ func _load_prologue_stage(stage: Stage) -> void:
 
 		Stage.PROLOGUE_HOME:
 			SfxManager.start_calm_bgm()
+			_apply_stage_atmosphere(current_level, "prologue_home")
+			hud.set_letterbox(true)
 			hud.update_tier_label_text("Prologue — Evan's House")
 			hud.set_hud_bars_visible(false)
 			hud.set_status_text("Enter / Click: Advance")
@@ -203,6 +247,8 @@ func _load_prologue_stage(stage: Stage) -> void:
 
 		Stage.PROLOGUE_DREAM:
 			SfxManager.start_calm_bgm()
+			_apply_stage_atmosphere(current_level, "prologue_dream")
+			hud.set_letterbox(true)
 			hud.update_tier_label_text("Prologue — Dream")
 			hud.set_hud_bars_visible(false)
 			hud.set_status_text("Enter / Click: Advance")
@@ -213,6 +259,7 @@ func _start_arc1_title() -> void:
 	_clear_level()
 	_current_stage = Stage.ARC1_TITLE
 	SfxManager.start_calm_bgm()
+	hud.set_letterbox(false)
 	hud.set_hud_bars_visible(false)
 	hud.set_mercy_available(false)
 	hud.update_tier_label_text("")
@@ -279,6 +326,14 @@ func _load_tier(tier: int) -> void:
 	level_root.add_child(current_level)
 
 	player = _attach_player(current_level)
+	var tier_atmo_keys := {
+		1: "classroom",
+		2: "tier2_courtyard",
+		4: "tier4_monitor_hall",
+		5: "tier5_tuitions",
+	}
+	_apply_stage_atmosphere(current_level, tier_atmo_keys.get(tier, "classroom"))
+	hud.set_letterbox(false)
 
 	for node in current_level.get_children():
 		if node is OpponentBase:
@@ -309,6 +364,7 @@ func _load_tier(tier: int) -> void:
 
 
 func _play_tier_intro(tier: int) -> void:
+	hud.set_letterbox(true)
 	var lines: Array[Dictionary] = []
 	match tier:
 		1:
@@ -372,6 +428,7 @@ func _on_dialogue_finished(sequence_id: String) -> void:
 				player.can_move = true
 		_:
 			if sequence_id.ends_with("_intro"):
+				hud.set_letterbox(false)
 				if player:
 					player.can_move = true
 				SfxManager.start_fight_bgm()
@@ -381,6 +438,8 @@ func _on_dialogue_finished(sequence_id: String) -> void:
 
 
 func _animate_hailey_exit_then_rachel() -> void:
+	if _current_atmosphere:
+		_current_atmosphere.shift_home_mood_to_evening()
 	var hailey := current_level.get_node_or_null("HaileySprite") as Sprite2D if current_level else null
 	var rachel := current_level.get_node_or_null("RachelSprite") as Sprite2D if current_level else null
 	if hailey:
@@ -482,6 +541,7 @@ func _on_opponent_downed(_opponent_id: String, display_name: String, opp: Oppone
 		_finish_classroom_tutorial()
 		return
 	SfxManager.stop_all_combat_sfx()
+	_on_impact_fx_requested(opp.global_position + Vector2(0.0, -18.0), "ko")
 	player.can_move = false
 	pending_opponent = opp
 	hud.show_morality_choice(display_name)
