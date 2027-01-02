@@ -1,6 +1,48 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/night_sky.png" id="2_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/window_wall_v1.png" id="3_wall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/floor.png" id="4_floor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/banner_a.png" id="5_banner_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/banner_b.png" id="6_banner_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tier4_monitor_hall/banner_c.png" id="7_banner_c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/idle.png" id="8_evan"]
+[ext_resource type="Shader" path="res://assets/shaders/wind_sway.gdshader" id="9_wind"]
+[ext_resource type="Shader" path="res://assets/shaders/god_ray.gdshader" id="10_ray"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wind_a"]
+shader = ExtResource("9_wind")
+shader_parameter/speed = 2.0
+shader_parameter/amplitude = 2.8
+shader_parameter/wave_freq = 3.2
+shader_parameter/phase_offset = 0.0
+shader_parameter/anchor_top = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wind_b"]
+shader = ExtResource("9_wind")
+shader_parameter/speed = 2.2
+shader_parameter/amplitude = 3.0
+shader_parameter/wave_freq = 3.4
+shader_parameter/phase_offset = 1.9
+shader_parameter/anchor_top = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wind_c"]
+shader = ExtResource("9_wind")
+shader_parameter/speed = 1.9
+shader_parameter/amplitude = 2.5
+shader_parameter/wave_freq = 3.0
+shader_parameter/phase_offset = 3.7
+shader_parameter/anchor_top = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ray"]
+shader = ExtResource("10_ray")
+shader_parameter/ray_color = Color(0.64, 0.84, 1, 0.38)
+shader_parameter/ray_density = 4.2
+shader_parameter/shimmer_speed = 0.6
+shader_parameter/slant = 0.34
+shader_parameter/edge_softness = 0.28
+shader_parameter/vertical_fade = 1.05
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -11,14 +53,102 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_title")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Diorama" type="Node2D" parent="."]
+
+[node name="Sky" type="Sprite2D" parent="Diorama"]
+texture_filter = 1
+scale = Vector2(1, 0.92)
+texture = ExtResource("2_sky")
+centered = false
+
+[node name="WindowWall" type="Sprite2D" parent="Diorama"]
+texture_filter = 1
+position = Vector2(-12, 62)
+scale = Vector2(1.075, 0.64)
+texture = ExtResource("3_wall")
+centered = false
+
+[node name="BannerC" type="Sprite2D" parent="Diorama"]
+texture_filter = 1
+material = SubResource("ShaderMaterial_wind_c")
+position = Vector2(20, 134)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("7_banner_c")
+centered = false
+
+[node name="BannerB" type="Sprite2D" parent="Diorama"]
+texture_filter = 1
+material = SubResource("ShaderMaterial_wind_b")
+position = Vector2(96, 134)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("6_banner_b")
+centered = false
+
+[node name="BannerA" type="Sprite2D" parent="Diorama"]
+texture_filter = 1
+material = SubResource("ShaderMaterial_wind_a")
+position = Vector2(368, 134)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("5_banner_a")
+centered = false
+
+[node name="BannerC2" type="Sprite2D" parent="Diorama"]
+texture_filter = 1
+material = SubResource("ShaderMaterial_wind_c")
+position = Vector2(430, 134)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("7_banner_c")
+centered = false
+
+[node name="MoonRay1" type="ColorRect" parent="Diorama"]
+material = SubResource("ShaderMaterial_ray")
+offset_left = 44.0
+offset_top = 86.0
+offset_right = 138.0
+offset_bottom = 248.0
+mouse_filter = 2
+
+[node name="MoonRay2" type="ColorRect" parent="Diorama"]
+material = SubResource("ShaderMaterial_ray")
+offset_left = 204.0
+offset_top = 86.0
+offset_right = 298.0
+offset_bottom = 248.0
+mouse_filter = 2
+
+[node name="MoonRay3" type="ColorRect" parent="Diorama"]
+material = SubResource("ShaderMaterial_ray")
+offset_left = 356.0
+offset_top = 86.0
+offset_right = 450.0
+offset_bottom = 248.0
+mouse_filter = 2
+
+[node name="Floor" type="TextureRect" parent="Diorama"]
+texture_filter = 1
+texture_repeat = 2
+offset_top = 236.0
+offset_right = 480.0
+offset_bottom = 270.0
+texture = ExtResource("4_floor")
+stretch_mode = 1
+mouse_filter = 2
+
+[node name="EvanHero" type="Sprite2D" parent="Diorama"]
+texture_filter = 1
+position = Vector2(92, 214)
+texture = ExtResource("8_evan")
+hframes = 4
+
+[node name="AmbientScrim" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.08, 0.09, 0.13, 1)
+mouse_filter = 2
+color = Color(0.03, 0.03, 0.07, 0.42)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -30,16 +160,24 @@ grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="TitleLabel" type="Label" parent="Center/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.9, 1)
+theme_override_colors/font_shadow_color = Color(0.04, 0.03, 0.08, 0.95)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 24
 text = "SCHOOL FIGHT"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="Center/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.96, 0.95)
+theme_override_colors/font_shadow_color = Color(0.03, 0.02, 0.06, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 10
 text = "Stags Paradise — Become #1. Decide their fate."
 horizontal_alignment = 1
@@ -49,22 +187,22 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="PlayButton" type="Button" parent="Center/VBox/Buttons"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(148, 0)
 layout_mode = 2
 text = "PLAY"
 
 [node name="SkipPrologueButton" type="Button" parent="Center/VBox/Buttons"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(148, 0)
 layout_mode = 2
 text = "ARC 1 (SKIP PROLOGUE)"
 
 [node name="ControlsButton" type="Button" parent="Center/VBox/Buttons"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(148, 0)
 layout_mode = 2
 text = "CONTROLS"
 
 [node name="QuitButton" type="Button" parent="Center/VBox/Buttons"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(148, 0)
 layout_mode = 2
 text = "QUIT"
 
@@ -96,8 +234,20 @@ J : Light Attack
 K : Heavy Attack
 U : Launcher (ground) / Air Slam (air)
 L : Block / Perfect Parry
-E : Interact"
+E : Interact
+M : Offer Mercy"
 
 [node name="CloseButton" type="Button" parent="ControlsPanel/VBox"]
 layout_mode = 2
 text = "Back"
+
+[node name="FadeOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.04, 0)
