@@ -1,0 +1,116 @@
+{
+  "tier_1_intro": [
+    {
+      "speaker": "Narrator",
+      "text": "The next morning at the academy. Rumors are spreading fast—and every match counts."
+    },
+    {
+      "speaker": "Classmate",
+      "text": "Nothing personal, Evan—only #1 ever walks out of here. Show me what you've got!"
+    }
+  ],
+  "tier_1_outro_live_mercy": [
+    {
+      "speaker": "Classmate",
+      "text": "You... lowered your fists? Even when you had me cornered? Maybe you aren't like the others here."
+    },
+    {
+      "speaker": "Memory Fragment #1",
+      "text": "A warm flash: Hailey and Rachel watching you train in the rain... before everything went dark."
+    }
+  ],
+  "tier_1_outro_spared": [
+    {
+      "speaker": "Classmate",
+      "text": "...You actually spared me? Watch your back out there, Evan."
+    },
+    {
+      "speaker": "Memory Fragment #1",
+      "text": "A faint flash: Hailey and Rachel watching you train in the rain... before everything went dark."
+    }
+  ],
+  "tier_1_outro_killed": [
+    {
+      "speaker": "Narrator",
+      "text": "Your classmate collapses. The classroom falls dead silent."
+    },
+    {
+      "speaker": "Memory Fragment #1",
+      "text": "A cold, forgotten promise: never lose, no matter who stands in front of you."
+    }
+  ],
+  "tier_2_intro": [
+    {
+      "speaker": "Narrator",
+      "text": "Tiers 2-3: You made a small circle of friends—until one of them tried to rebel against the school."
+    },
+    {
+      "speaker": "Narrator",
+      "text": "The academy executed them in public. Now the school is set loose in an all-out death battle."
+    },
+    {
+      "speaker": "Desperate Student A",
+      "text": "Sorry—if we don't take you down first, we're next!"
+    }
+  ],
+  "tier_2_outro": [
+    {
+      "speaker": "Narrator",
+      "text": "The courtyard falls quiet. Survivors scatter toward the Tier 4 hall."
+    },
+    {
+      "speaker": "Narrator",
+      "text": "Only the Class Monitor remains between you and Highschool (Tier 5)."
+    }
+  ],
+  "tier_4_intro": [
+    {
+      "speaker": "Narrator",
+      "text": "Tier 4: Defeat all 3 Division Representatives to claim their badges. After Tier 4, survival of the fittest begins."
+    },
+    {
+      "speaker": "Class Monitor",
+      "text": "{tier1_note} Take our 3 badges if you think you're ready for Highschool."
+    }
+  ],
+  "tier_4_outro": [
+    {
+      "speaker": "Class Monitor",
+      "text": "All three division badges are yours... From Tier 5 onward, no one holds back."
+    },
+    {
+      "speaker": "Memory Fragment #2",
+      "text": "The full picture comes back: why your family pushed this hard—and why you have to stop your sister."
+    },
+    {
+      "speaker": "Act 1 Complete",
+      "text": "Primary (Tiers 1-4) cleared! {summary}. Proceeding to Tier 5 Tuitions."
+    }
+  ],
+  "tier_5_intro": [
+    {
+      "speaker": "Narrator",
+      "text": "Tier 5 Tuitions: Highschool's death battle begins. Test your skills before the Tier 6 Tournament."
+    },
+    {
+      "speaker": "Tuition Instructor",
+      "text": "Walking {path_text}? Show me if you can survive the real rounds!"
+    }
+  ],
+  "tier_5_outro": [
+    {
+      "speaker": "Tuition Instructor",
+      "text": "Good bout. Keep that sharpness for the Tier 6 Tournament."
+    },
+    {
+      "speaker": "Tier 5 Complete",
+      "text": "Teacher Path: {chosen_path}. Next up: Tier 6 Tournament Arc!"
+    }
+  ],
+  "player_defeated": [
+    {
+      "speaker": "Defeated",
+      "text": "You collapsed in the arena. Regroup and try again."
+    }
+  ]
+}
