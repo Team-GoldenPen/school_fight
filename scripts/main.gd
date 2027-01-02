@@ -11,12 +11,20 @@ enum Stage {
 }
 
 const PROLOGUE_DIALOGUE_PATH := "res://data/dialogue/prologue.json"
+const ACT1_DIALOGUE_PATH := "res://data/dialogue/act1.json"
 
 const PROLOGUE_SCENES := {
 	Stage.PROLOGUE_CLASSROOM: "res://scenes/levels/prologue_classroom.tscn",
 	Stage.PROLOGUE_LAVA: "res://scenes/levels/prologue_samuel_lava.tscn",
 	Stage.PROLOGUE_HOME: "res://scenes/levels/prologue_home.tscn",
 	Stage.PROLOGUE_DREAM: "res://scenes/levels/prologue_dream_aby.tscn",
+}
+
+const PROLOGUE_STAGE_NAMES := {
+	Stage.PROLOGUE_CLASSROOM: "prologue_classroom",
+	Stage.PROLOGUE_LAVA: "prologue_lava",
+	Stage.PROLOGUE_HOME: "prologue_home",
+	Stage.PROLOGUE_DREAM: "prologue_dream",
 }
 
 const TIER_SCENES := {
@@ -26,13 +34,14 @@ const TIER_SCENES := {
 	5: "res://scenes/levels/tier5_tuitions.tscn",
 }
 
-const DEFAULT_CONTROLS_TEXT := "A/D: Move | W/Space: Jump | Shift: Dash | J/K/U: Attack | L: Parry | E: Interact | M: Mercy"
+const DEFAULT_CONTROLS_TEXT := "A/D: Move | W/Space: Jump | Shift: Dash | J/K/U: Attack | L: Parry | E: Interact | M: Mercy | Esc: Pause"
 
 @onready var level_root: Node2D = $LevelRoot
 @onready var hud: CombatHUD = $CombatHUD
 
 var _current_stage: Stage = Stage.PROLOGUE_FLASHBACK
 var _prologue_data: Dictionary = {}
+var _act1_data: Dictionary = {}
 var _tutorial_finished: bool = false
 var _lava_resetting: bool = false
 var _transitioning: bool = false
@@ -45,33 +54,65 @@ var _fight_started: bool = false
 
 
 func _ready() -> void:
-	_load_prologue_dialogue()
+	_prologue_data = _load_json_dict(PROLOGUE_DIALOGUE_PATH)
+	_act1_data = _load_json_dict(ACT1_DIALOGUE_PATH)
 	hud.choice_made.connect(_on_hud_choice_made)
 	hud.dialogue_finished.connect(_on_dialogue_finished)
 	hud.next_tier_requested.connect(_on_next_tier_requested)
 	hud.replay_requested.connect(_on_replay_requested)
-	if not GameState.prologue_completed:
-		_start_prologue_flashback()
-	else:
+	hud.restart_stage_requested.connect(_on_restart_stage_requested)
+	hud.title_requested.connect(_on_title_requested)
+	_boot_from_game_state()
+
+
+func _boot_from_game_state() -> void:
+	if GameState.prologue_completed:
 		_load_tier(GameState.current_tier)
-
-
-func _load_prologue_dialogue() -> void:
-	if not FileAccess.file_exists(PROLOGUE_DIALOGUE_PATH):
 		return
-	var raw := FileAccess.get_file_as_string(PROLOGUE_DIALOGUE_PATH)
+	match GameState.current_stage_name:
+		"prologue_classroom":
+			_load_prologue_stage(Stage.PROLOGUE_CLASSROOM)
+		"prologue_lava":
+			_load_prologue_stage(Stage.PROLOGUE_LAVA)
+		"prologue_home":
+			_load_prologue_stage(Stage.PROLOGUE_HOME)
+		"prologue_dream":
+			_load_prologue_stage(Stage.PROLOGUE_DREAM)
+		_:
+			_start_prologue_flashback()
+
+
+func _load_json_dict(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var raw := FileAccess.get_file_as_string(path)
 	var parsed = JSON.parse_string(raw)
 	if parsed is Dictionary:
-		_prologue_data = parsed
+		return parsed
+	return {}
 
 
 func _get_dialogue_seq(key: String) -> Array[Dictionary]:
+	return _format_dialogue_seq(_prologue_data, key, {})
+
+
+func _get_act1_seq(key: String, tokens: Dictionary = {}) -> Array[Dictionary]:
+	return _format_dialogue_seq(_act1_data, key, tokens)
+
+
+func _format_dialogue_seq(source: Dictionary, key: String, tokens: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var raw_arr = _prologue_data.get(key, [])
+	var raw_arr = source.get(key, [])
 	if raw_arr is Array:
 		for item in raw_arr:
 			if item is Dictionary:
-				result.append(item.duplicate(true))
+				var copy: Dictionary = item.duplicate(true)
+				if not tokens.is_empty() and copy.has("text"):
+					var txt := str(copy["text"])
+					for tok_key in tokens:
+						txt = txt.replace("{" + str(tok_key) + "}", str(tokens[tok_key]))
+					copy["text"] = txt
+				result.append(copy)
 	return result
 
 
@@ -148,6 +189,7 @@ func _clamp_camera_to_level(p: Player, level: Node2D) -> void:
 func _start_prologue_flashback() -> void:
 	_clear_level()
 	_current_stage = Stage.PROLOGUE_FLASHBACK
+	GameState.save_run("prologue_flashback")
 	SfxManager.start_calm_bgm()
 	hud.set_letterbox(false)
 	hud.set_hud_bars_visible(false)
@@ -196,6 +238,8 @@ func _load_prologue_stage(stage: Stage) -> void:
 	_tutorial_finished = false
 	_lava_resetting = false
 
+	GameState.save_run(PROLOGUE_STAGE_NAMES.get(stage, "prologue_classroom"))
+
 	var scene_path: String = PROLOGUE_SCENES[stage]
 	current_level = load(scene_path).instantiate()
 	level_root.add_child(current_level)
@@ -210,7 +254,7 @@ func _load_prologue_stage(stage: Stage) -> void:
 			hud.update_tier_label_text("Prologue — Classroom")
 			hud.set_hud_bars_visible(true)
 			hud.set_opponent_visible(false)
-			hud.set_status_text("A/D: Move | J/K/U: Attack | L: Parry")
+			hud.set_status_text("A/D: Move | J/K/U: Attack | L: Parry | Esc: Pause")
 			for node in current_level.get_children():
 				if node is OpponentBase:
 					var teacher := node as OpponentBase
@@ -227,7 +271,7 @@ func _load_prologue_stage(stage: Stage) -> void:
 			hud.set_letterbox(false)
 			hud.update_tier_label_text("Prologue — After School")
 			hud.set_hud_bars_visible(false)
-			hud.set_status_text("A/D: Move | W/Space: Jump | Avoid the red lava tiles!")
+			hud.set_status_text("A/D: Move | W/Space: Jump | Avoid the red lava tiles! | Esc: Pause")
 			for node in current_level.get_children():
 				if node.is_in_group("lava_hazard") and node is Area2D:
 					(node as Area2D).body_entered.connect(_on_lava_hazard_entered)
@@ -242,7 +286,7 @@ func _load_prologue_stage(stage: Stage) -> void:
 			hud.set_letterbox(true)
 			hud.update_tier_label_text("Prologue — Evan's House")
 			hud.set_hud_bars_visible(false)
-			hud.set_status_text("Enter / Click: Advance")
+			hud.set_status_text("Enter / Click: Advance | Esc: Pause")
 			hud.start_dialogue("home_hailey", _get_dialogue_seq("home_hailey"))
 
 		Stage.PROLOGUE_DREAM:
@@ -251,7 +295,7 @@ func _load_prologue_stage(stage: Stage) -> void:
 			hud.set_letterbox(true)
 			hud.update_tier_label_text("Prologue — Dream")
 			hud.set_hud_bars_visible(false)
-			hud.set_status_text("Enter / Click: Advance")
+			hud.set_status_text("Enter / Click: Advance | Esc: Pause")
 			hud.start_dialogue("dream_aby", _get_dialogue_seq("dream_aby"))
 
 
@@ -313,7 +357,9 @@ func _load_tier(tier: int) -> void:
 	SfxManager.stop_calm_bgm(true)
 	_current_stage = Stage.COMBAT_TIER
 
+	GameState.prologue_completed = true
 	GameState.set_tier(tier)
+	GameState.save_run("tier_%d" % tier)
 	hud.set_hud_bars_visible(true)
 	hud.set_status_text(DEFAULT_CONTROLS_TEXT)
 	if tier == 1:
@@ -326,6 +372,7 @@ func _load_tier(tier: int) -> void:
 	level_root.add_child(current_level)
 
 	player = _attach_player(current_level)
+	_refresh_player_bonuses()
 	var tier_atmo_keys := {
 		1: "classroom",
 		2: "tier2_courtyard",
@@ -365,32 +412,13 @@ func _load_tier(tier: int) -> void:
 
 func _play_tier_intro(tier: int) -> void:
 	hud.set_letterbox(true)
-	var lines: Array[Dictionary] = []
-	match tier:
-		1:
-			lines = [
-				{"speaker": "Narrator", "text": "The next morning at the academy. Rumors are spreading fast—and every match counts."},
-				{"speaker": "Classmate", "text": "Nothing personal, Evan—only #1 ever walks out of here. Show me what you've got!"}
-			]
-		2:
-			lines = [
-				{"speaker": "Narrator", "text": "Tiers 2-3: You made a small circle of friends—until one of them tried to rebel against the school."},
-				{"speaker": "Narrator", "text": "The academy executed them in public. Now the school is set loose in an all-out death battle."},
-				{"speaker": "Desperate Student A", "text": "Sorry—if we don't take you down first, we're next!"}
-			]
-		4:
-			var tier1_note := "I heard you spared your first opponent in class." if GameState.is_spared("tier1_classmate") else "I heard you killed your first opponent without flinching."
-			lines = [
-				{"speaker": "Narrator", "text": "Tier 4: Defeat all 3 Division Representatives to claim their badges. After Tier 4, survival of the fittest begins."},
-				{"speaker": "Class Monitor", "text": "%s Take our 3 badges if you think you're ready for Highschool." % tier1_note}
-			]
-		5:
-			var path_text := "Path of Peace" if GameState.teacher_path == "peace" else ("Path of Poison" if GameState.teacher_path == "poison" else "your own path")
-			lines = [
-				{"speaker": "Narrator", "text": "Tier 5 Tuitions: Highschool's death battle begins. Test your skills before the Tier 6 Tournament."},
-				{"speaker": "Tuition Instructor", "text": "Walking %s? Show me if you can survive the real rounds!" % path_text}
-			]
-	hud.start_dialogue("tier_%d_intro" % tier, lines)
+	var tokens := {}
+	if tier == 4:
+		tokens["tier1_note"] = "I heard you spared your first opponent in class." if GameState.is_spared("tier1_classmate") else "I heard you killed your first opponent without flinching."
+	elif tier == 5:
+		tokens["path_text"] = "Path of Peace" if GameState.teacher_path == "peace" else ("Path of Poison" if GameState.teacher_path == "poison" else "your own path")
+	var seq_key := "tier_%d_intro" % tier
+	hud.start_dialogue(seq_key, _get_act1_seq(seq_key, tokens))
 
 
 func _on_dialogue_finished(sequence_id: String) -> void:
@@ -460,9 +488,11 @@ func _on_interactable_triggered(speaker: String, lines: Array[String]) -> void:
 	player.can_move = false
 	if speaker.begins_with("Teacher 1"):
 		GameState.set_teacher_path("peace")
+		GameState.save_run()
 		_refresh_player_bonuses()
 	elif speaker.begins_with("Teacher 2"):
 		GameState.set_teacher_path("poison")
+		GameState.save_run()
 		_refresh_player_bonuses()
 	var formatted: Array[Dictionary] = []
 	for line in lines:
@@ -471,8 +501,10 @@ func _on_interactable_triggered(speaker: String, lines: Array[String]) -> void:
 
 
 func _refresh_player_bonuses() -> void:
+	if player == null:
+		return
 	var base_hp := 100
-	var base_regen := 26.0
+	var base_regen := 28.0
 	player.max_hp = base_hp + GameState.bonus_max_hp
 	player.current_hp = mini(player.max_hp, player.current_hp + GameState.bonus_max_hp)
 	player.stamina_regen = base_regen + GameState.bonus_stamina_regen
@@ -493,6 +525,8 @@ func _on_fight_trigger_entered(body: Node2D, trigger: Area2D) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if hud.is_pause_open():
+		return
 	if _current_stage != Stage.COMBAT_TIER or not _fight_started or not player or not player.can_move:
 		return
 	if event.is_action_pressed("mercy"):
@@ -521,6 +555,7 @@ func _grant_live_mercy(opp: OpponentBase) -> void:
 	if GameState.current_tier == 4:
 		GameState.collect_badge(opp.opponent_id)
 	opp.resolve_choice(true)
+	GameState.save_run()
 	hud.set_mercy_available(false)
 	if _all_opponents_resolved():
 		SfxManager.stop_fight_bgm()
@@ -553,6 +588,7 @@ func _on_hud_choice_made(spared: bool) -> void:
 			GameState.collect_badge(pending_opponent.opponent_id)
 		pending_opponent.resolve_choice(spared)
 	pending_opponent = null
+	GameState.save_run()
 
 	if _all_opponents_resolved():
 		SfxManager.stop_fight_bgm()
@@ -569,48 +605,20 @@ func _all_opponents_resolved() -> bool:
 
 
 func _play_tier_outro(tier: int, last_spared: bool, live_mercy: bool = false) -> void:
-	var lines: Array[Dictionary] = []
 	match tier:
 		1:
 			GameState.unlock_memory("tier1_first_fight")
-			if live_mercy:
-				lines = [
-					{"speaker": "Classmate", "text": "You... lowered your fists? Even when you had me cornered? Maybe you aren't like the others here."},
-					{"speaker": "Memory Fragment #1", "text": "A warm flash: Hailey and Rachel watching you train in the rain... before everything went dark."}
-				]
-			elif last_spared:
-				lines = [
-					{"speaker": "Classmate", "text": "...You actually spared me? Watch your back out there, Evan."},
-					{"speaker": "Memory Fragment #1", "text": "A faint flash: Hailey and Rachel watching you train in the rain... before everything went dark."}
-				]
-			else:
-				lines = [
-					{"speaker": "Narrator", "text": "Your classmate collapses. The classroom falls dead silent."},
-					{"speaker": "Memory Fragment #1", "text": "A cold, forgotten promise: never lose, no matter who stands in front of you."}
-				]
-			hud.start_dialogue("tier_1_outro", lines, CombatHUD.EndAction.NEXT_TIER)
+			var key := "tier_1_outro_live_mercy" if live_mercy else ("tier_1_outro_spared" if last_spared else "tier_1_outro_killed")
+			hud.start_dialogue("tier_1_outro", _get_act1_seq(key), CombatHUD.EndAction.NEXT_TIER)
 		2:
-			lines = [
-				{"speaker": "Narrator", "text": "The courtyard falls quiet. Survivors scatter toward the Tier 4 hall."},
-				{"speaker": "Narrator", "text": "Only the Class Monitor remains between you and Highschool (Tier 5)."}
-			]
-			hud.start_dialogue("tier_2_outro", lines, CombatHUD.EndAction.NEXT_TIER)
+			hud.start_dialogue("tier_2_outro", _get_act1_seq("tier_2_outro"), CombatHUD.EndAction.NEXT_TIER)
 		4:
 			GameState.unlock_memory("act1_memories_restored")
 			var summary := "Badges: %d/3 | Spared: %d | Killed: %d" % [GameState.collected_badges.size(), GameState.spared_opponents.size(), GameState.killed_opponents.size()]
-			lines = [
-				{"speaker": "Class Monitor", "text": "All three division badges are yours... From Tier 5 onward, no one holds back."},
-				{"speaker": "Memory Fragment #2", "text": "The full picture comes back: why your family pushed this hard—and why you have to stop your sister."},
-				{"speaker": "Act 1 Complete", "text": "Primary (Tiers 1-4) cleared! %s. Proceeding to Tier 5 Tuitions." % summary}
-			]
-			hud.start_dialogue("tier_4_outro", lines, CombatHUD.EndAction.NEXT_TIER)
+			hud.start_dialogue("tier_4_outro", _get_act1_seq("tier_4_outro", {"summary": summary}), CombatHUD.EndAction.NEXT_TIER)
 		5:
 			var chosen := "Path of Peace" if GameState.teacher_path == "peace" else ("Path of Poison" if GameState.teacher_path == "poison" else "Unaligned")
-			lines = [
-				{"speaker": "Tuition Instructor", "text": "Good bout. Keep that sharpness for the Tier 6 Tournament."},
-				{"speaker": "Tier 5 Complete", "text": "Teacher Path: %s. Next up: Tier 6 Tournament Arc!" % chosen}
-			]
-			hud.start_dialogue("tier_5_outro", lines, CombatHUD.EndAction.REPLAY)
+			hud.start_dialogue("tier_5_outro", _get_act1_seq("tier_5_outro", {"chosen_path": chosen}), CombatHUD.EndAction.REPLAY)
 
 
 func _on_next_tier_requested() -> void:
@@ -619,7 +627,26 @@ func _on_next_tier_requested() -> void:
 		next_tier = 4
 	elif GameState.current_tier == 4:
 		next_tier = 5
-	_load_tier(next_tier)
+	_transition_to_tier(next_tier)
+
+
+func _on_restart_stage_requested() -> void:
+	match _current_stage:
+		Stage.PROLOGUE_FLASHBACK:
+			_start_prologue_flashback()
+		Stage.PROLOGUE_CLASSROOM, Stage.PROLOGUE_LAVA, Stage.PROLOGUE_HOME, Stage.PROLOGUE_DREAM:
+			_transition_to_prologue_stage(_current_stage)
+		Stage.ARC1_TITLE:
+			_transition_to_arc1_title()
+		Stage.COMBAT_TIER:
+			_transition_to_tier(GameState.current_tier)
+
+
+func _on_title_requested() -> void:
+	SfxManager.stop_fight_bgm()
+	SfxManager.stop_all_combat_sfx()
+	await hud.fade_to_black(0.24)
+	get_tree().change_scene_to_file("res://scenes/ui/title_screen.tscn")
 
 
 func _on_replay_requested() -> void:
@@ -636,7 +663,4 @@ func _on_player_died() -> void:
 	for opp in opponents:
 		if is_instance_valid(opp):
 			opp.is_active = false
-	var lines: Array[Dictionary] = [
-		{"speaker": "Defeated", "text": "You collapsed in the arena. Regroup and try again."}
-	]
-	hud.start_dialogue("player_defeated", lines, CombatHUD.EndAction.REPLAY)
+	hud.start_dialogue("player_defeated", _get_act1_seq("player_defeated"), CombatHUD.EndAction.REPLAY)
